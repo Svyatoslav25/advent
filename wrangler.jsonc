@@ -1,0 +1,11 @@
+// Cloudflare Worker «advent-dlia-dvokh» — лише статичний сайт https://dliadvokh.com.ua (серверного коду немає).
+// Оплата mono і вебхуки живуть у Supabase Edge Function `advent`, а не у воркері.
+// Деплоїться автоматично з гілки main через Cloudflare Workers Builds (Settings → Build → Git).
+// Домен dliadvokh.com.ua і «Always Use HTTPS» налаштовані в дашборді Cloudflare і деплоєм не чіпаються.
+{
+  "name": "advent-dlia-dvokh",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./site"
+  }
+}

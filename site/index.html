@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0a1628">
+<title>Адвент-календар для двох</title>
+<meta name="description" content="31 день грудня, 31 завдання для вас двох. Новорічний адвент-календар для пар.">
+<meta property="og:title" content="Адвент-календар для двох 🎄">
+<meta property="og:description" content="Щодня з 1 по 31 грудня відкривається нове завдання для вас двох.">
+<meta property="og:image" content="https://dliadvokh.com.ua/img/og.jpg">
+<meta property="og:url" content="https://dliadvokh.com.ua/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0a1628; --night2:#10233d; --ink:#f6efe2; --muted:#b9c2d0;
+  --gold:#f1c46a; --gold2:#d99a3c; --red:#c9473f; --green:#1e5a44; --paper:#fbf5e9;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Manrope,system-ui,sans-serif;color:var(--ink);background:
+  radial-gradient(1200px 600px at 80% -10%,#1d3a63 0%,transparent 60%),
+  radial-gradient(900px 500px at -10% 20%,#16324f 0%,transparent 55%),
+  linear-gradient(180deg,var(--night) 0%,#0c1b30 60%,#081222 100%);
+  min-height:100vh;line-height:1.55;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main,header,footer{position:relative;z-index:1}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.15}
+a{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;
+  font:800 17px Manrope,sans-serif;padding:17px 30px;border-radius:999px;color:#2a1605;text-decoration:none;
+  background:linear-gradient(180deg,#ffd98a,var(--gold) 45%,var(--gold2));
+  box-shadow:0 10px 30px -8px rgba(241,196,106,.55),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px -8px rgba(241,196,106,.7),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(246,239,226,.35)}
+.btn.small{font-size:14px;padding:11px 18px}
+
+/* ---------- Landing ---------- */
+.wrap.top{display:flex;align-items:center;justify-content:space-between;padding:22px 20px}
+.logo{font-family:"Playfair Display",serif;font-weight:800;font-size:20px;letter-spacing:.2px}
+.logo span{color:var(--gold)}
+.wrap.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:40px 20px 70px}
+.badge{display:inline-block;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);
+  border:1px solid rgba(241,196,106,.4);padding:7px 14px;border-radius:999px;margin-bottom:22px}
+.hero h1{font-size:clamp(40px,6vw,66px);font-weight:800;margin-bottom:20px}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero p.lead{font-size:19px;color:var(--muted);max-width:30em;margin-bottom:30px}
+.hero .note{font-size:14px;color:var(--muted);margin-top:14px}
+.tree{position:relative;aspect-ratio:1/1;border-radius:28px;padding:22px;
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+.mini{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:100%}
+.mini div{border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(12px,1.6vw,16px);
+  background:rgba(255,255,255,.05);border:1px solid rgba(241,196,106,.22);color:rgba(246,239,226,.75)}
+.mini div.r{background:linear-gradient(160deg,#d65a4f,#9d2f2a);border-color:transparent;color:#fff}
+.mini div.g{background:linear-gradient(160deg,#2b7a5c,#174634);border-color:transparent;color:#fff}
+.mini div.y{background:linear-gradient(160deg,#ffd98a,#d99a3c);border-color:transparent;color:#3a2108}
+section.wrap{padding:70px 20px}
+section h2{font-size:clamp(30px,4vw,42px);margin-bottom:14px;text-align:center}
+section .sub{color:var(--muted);text-align:center;max-width:36em;margin:0 auto 44px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{padding:28px;border-radius:var(--r);background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+.step b{display:inline-flex;width:40px;height:40px;border-radius:50%;align-items:center;justify-content:center;
+  background:var(--gold);color:#2a1605;font-size:18px;margin-bottom:16px}
+.step h3{font-size:21px;margin-bottom:8px}
+.step p{color:var(--muted)}
+.shots{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:center}
+.shots img{width:100%;height:auto;display:block;border-radius:20px;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
+.shots figcaption{color:var(--muted);font-size:14px;text-align:center;margin-top:10px}
+.contacts{display:flex;gap:10px 22px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.feat ul{list-style:none;display:grid;gap:16px}
+.feat li{display:flex;gap:14px;align-items:flex-start;font-size:17px}
+.feat li i{font-style:normal;font-size:22px;line-height:1.2}
+.samples{display:grid;gap:16px}
+.sample{background:var(--paper);color:#2b2118;border-radius:var(--r);padding:24px 26px;position:relative;
+  box-shadow:0 20px 50px -25px rgba(0,0,0,.7)}
+.sample .d{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.sample h3{font-size:23px;margin:6px 0 8px}
+.sample p{color:#5b4a3a}
+.sample:nth-child(2){transform:rotate(1.2deg);margin-left:18px}
+.sample:nth-child(1){transform:rotate(-1deg)}
+.price{max-width:520px;margin:0 auto;text-align:center;padding:44px 34px;border-radius:28px;
+  background:linear-gradient(170deg,rgba(241,196,106,.16),rgba(241,196,106,.04));border:1px solid rgba(241,196,106,.45)}
+.price .amt{font-family:"Playfair Display",serif;font-weight:800;font-size:72px;line-height:1;margin:6px 0 4px}
+.price .amt small{font-size:28px;color:var(--gold)}
+.price ul{list-style:none;text-align:left;display:grid;gap:10px;margin:26px auto 30px;max-width:340px}
+.price li::before{content:"✦";color:var(--gold);margin-right:10px}
+.faq{max-width:720px;margin:0 auto;display:grid;gap:12px}
+.faq details{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px 22px}
+.faq summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";color:var(--gold);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--muted);margin-top:10px}
+footer{padding:40px 0 50px;color:var(--muted);font-size:14px;text-align:center;border-top:1px solid rgba(255,255,255,.07)}
+footer p+p{margin-top:6px}
+.plata{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:14px}
+.plata img{height:22px;width:auto;display:block}
+.price .plata{justify-content:center}
+.support-fab{position:fixed;right:16px;bottom:16px;z-index:9;display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:999px;
+  background:#229ED9;color:#fff!important;text-decoration:none;font:700 14px Manrope,system-ui,sans-serif;box-shadow:0 10px 28px -8px rgba(0,0,0,.55)}
+.support-fab:hover{filter:brightness(1.08)}
+.support-fab svg{width:18px;height:18px;fill:#fff}
+@media (max-width:480px){.support-fab{right:12px;bottom:12px;padding:11px 14px}}
+.err{color:#ffb4a8;font-size:14px;margin-top:12px;min-height:1em}
+
+/* ---------- Calendar ---------- */
+.cal-head{text-align:center;padding:28px 0 10px}
+.cal-head h1{font-size:clamp(32px,5vw,50px);margin-bottom:10px}
+.cal-head h1 em{color:var(--gold);font-style:italic}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 6px}
+.pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700}
+.pill b{color:var(--gold)}
+.countdown{margin:22px auto 30px;text-align:center}
+.countdown .lbl{color:var(--muted);font-size:15px}
+.countdown .t{font-family:"Playfair Display",serif;font-weight:800;font-size:clamp(34px,6vw,52px);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;padding-bottom:30px}
+.door{position:relative;aspect-ratio:1/1.08;border-radius:16px;border:0;cursor:pointer;font-family:inherit;color:inherit;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;text-align:center;transition:transform .18s}
+.door .n{font-family:"Playfair Display",serif;font-weight:800;font-size:34px;line-height:1}
+.door .s{font-size:12px;font-weight:700;opacity:.85;line-height:1.25}
+.door.locked{background:rgba(255,255,255,.04);border:1.5px dashed rgba(241,196,106,.3);cursor:default;color:rgba(246,239,226,.55)}
+.door.locked .s::before{content:"🔒 "}
+.door.open{background:linear-gradient(165deg,#d65a4f,#9d2f2a);box-shadow:0 12px 30px -14px rgba(201,71,63,.9)}
+.door.open:nth-child(3n+2){background:linear-gradient(165deg,#2b7a5c,#174634);box-shadow:0 12px 30px -14px rgba(30,90,68,.9)}
+.door.open:nth-child(3n){background:linear-gradient(165deg,#3a5f93,#213a63);box-shadow:0 12px 30px -14px rgba(33,58,99,.9)}
+.door.open:hover{transform:translateY(-3px) rotate(-1deg)}
+.door.today{background:linear-gradient(165deg,#ffe3a3,var(--gold) 50%,var(--gold2))!important;color:#2a1605;
+  animation:glow 2.4s ease-in-out infinite}
+.door.done::after{content:"✓";position:absolute;top:8px;right:10px;width:24px;height:24px;border-radius:50%;
+  background:rgba(255,255,255,.9);color:var(--green);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(241,196,106,.6),0 12px 30px -10px rgba(241,196,106,.8)}50%{box-shadow:0 0 0 8px rgba(241,196,106,0),0 12px 30px -10px rgba(241,196,106,.8)}}
+.share{max-width:620px;margin:10px auto 40px;padding:22px;border-radius:var(--r);background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);text-align:center}
+.share p{color:var(--muted);font-size:14px;margin-bottom:12px}
+.share.tg{border-color:rgba(241,196,106,.4);background:rgba(241,196,106,.08)}
+.share .row{display:flex;gap:8px}
+.share input{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);border-radius:999px;color:var(--ink);padding:11px 16px;font:500 14px Manrope,sans-serif}
+.center-msg{text-align:center;padding:90px 20px;max-width:560px;margin:0 auto}
+.center-msg h2{font-size:34px;margin-bottom:12px}
+.center-msg p{color:var(--muted);margin-bottom:24px}
+.spinner{width:44px;height:44px;border-radius:50%;border:4px solid rgba(241,196,106,.2);border-top-color:var(--gold);margin:0 auto 24px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.demo-bar{position:relative;z-index:2;background:var(--gold);color:#2a1605;text-align:center;font-weight:700;font-size:14px;padding:9px 14px}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,10,20,.7);backdrop-filter:blur(4px)}
+.modal.on{display:flex}
+.card{background:var(--paper);color:#2b2118;border-radius:24px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:34px 30px 28px;position:relative;
+  animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.85) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
+.card .x{position:absolute;top:14px;right:16px;border:0;background:none;font-size:26px;cursor:pointer;color:#8a7766;line-height:1}
+.card .d{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.card h3{font-size:30px;margin:6px 0 14px}
+.card .body{white-space:pre-line;font-size:17px;color:#3d3026}
+.card .tip{margin-top:18px;padding:14px 16px;border-radius:14px;background:#f1e6cf;font-size:15px;color:#5b4a3a}
+.card .tip a{color:var(--red);font-weight:700}
+.card .actions{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+.card .btn.done-btn{background:var(--green);color:#fff;box-shadow:none}
+.card .btn.done-btn.is{background:#e5dcc8;color:var(--green)}
+
+@media (max-width:820px){
+  .wrap.hero{grid-template-columns:1fr;gap:34px;padding-top:16px}
+  .tree{max-width:420px;margin:0 auto;width:100%}
+  .steps,.feat,.shots{grid-template-columns:1fr}
+  .sample:nth-child(2){margin-left:0}
+}
+@media (max-width:480px){
+  .grid{grid-template-columns:repeat(3,1fr);gap:9px}
+  .door .n{font-size:28px}
+  .door .s{font-size:11px}
+  .btn{width:100%}
+  .top .btn{width:auto}
+  .logo{font-size:18px}
+  .share .row{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<!-- META PIXEL -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','3515762101942444');fbq('track','PageView');
+</script>
+<!-- /META PIXEL -->
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="app"></div>
+
+<a class="support-fab" href="https://t.me/pidtrymka_lapka_bot?start=advent" target="_blank" rel="noopener" aria-label="Написати в підтримку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg>Написати нам</a>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+/* =========================================================
+   НАЛАШТУВАННЯ: заповніть перед запуском
+   ========================================================= */
+const CONFIG = {
+  SUPABASE_URL: "https://kkkdftfclzvowpyrwkqd.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_6_xiMaQo3i0r0Z3l6zJH_A_t-CTK_S_",
+  PRICE: 129,
+  YEAR: 2026,
+  SUPPORT_TG: "pidtrymka_lapka_bot",      // бот підтримки (без @)
+  SELLER: "ФОП Коленковська Катерина Ігорівна",
+  SUPPORT_EMAIL: "pidtrymkalapka@gmail.com",
+  SUPPORT_HOURS: "щодня 10:00–20:00, відповідь протягом доби",
+  OFFER_URL: "/offer.html",                // публічна оферта
+  LAPKA_URL: "https://t.me/lapka_v_lapku_bot",
+  BOT_USERNAME: "lapka_v_lapku_bot"        // бот, що зберігає посилання і нагадує щодня
+};
+/* ========================================================= */
+
+const DEMO = window.ADVENT_DEMO || null;
+const app = document.getElementById("app");
+const store = {
+  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
+};
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MONTH = "грудня";
+const pad = n => String(n).padStart(2,"0");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const plural = (n, one, few, many) => { const a=n%10,b=n%100; return a===1&&b!==11?one:(a>=2&&a<=4&&(b<12||b>14)?few:many) };
+const cookie = n => { try{ return (document.cookie.match("(^|;)\\s*" + n + "=([^;]*)") || [])[2] || "" }catch(e){ return "" } };
+// Meta Pixel: у демо не шлемо нічого
+const track = (ev, params, id) => { if (DEMO) return; try{ window.fbq && window.fbq("track", ev, params || {}, id ? {eventID: id} : undefined) }catch(e){} };
+const PRICE_PARAMS = () => ({ value: CONFIG.PRICE, currency: "UAH", content_name: "Адвент для двох" });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// 00:00 за Києвом у грудні = 22:00 UTC попереднього дня (UTC+2)
+const unlockAt = day => new Date(Date.UTC(CONFIG.YEAR, 11, day, -2));
+
+/* ---------- Сніг ---------- */
+(function snow(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.getElementById("snow"), x = c.getContext("2d");
+  let W, H, flakes = [];
+  const resize = () => { W = c.width = innerWidth; H = c.height = innerHeight;
+    const n = Math.min(140, Math.round(W*H/12000));
+    flakes = Array.from({length:n}, () => ({x:Math.random()*W, y:Math.random()*H, r:Math.random()*2.2+.6, s:Math.random()*.6+.25, d:Math.random()*Math.PI*2}));
+  };
+  resize(); addEventListener("resize", resize);
+  (function tick(){
+    x.clearRect(0,0,W,H); x.fillStyle = "rgba(255,255,255,.75)";
+    for (const f of flakes){
+      f.y += f.s; f.d += .01; f.x += Math.sin(f.d)*.35;
+      if (f.y > H+5){ f.y = -5; f.x = Math.random()*W }
+      x.beginPath(); x.arc(f.x,f.y,f.r,0,Math.PI*2); x.fill();
+    }
+    requestAnimationFrame(tick);
+  })();
+})();
+
+/* =========================================================
+   ЛЕНДІНГ
+   ========================================================= */
+function showLanding(){
+  const doors = Array.from({length:31}, (_,i) => {
+    const cls = [3,8,12,17,24,25,31].includes(i+1) ? "r" : [5,13,20].includes(i+1) ? "g" : (i+1)===1 ? "y" : "";
+    return `<div class="${cls}">${i+1}</div>`;
+  }).join("") + `<div class="y">🎄</div>`;
+  app.innerHTML = `
+  ${DEMO ? `<div class="demo-bar">Демо-перегляд: оплата вимкнена</div>` : ""}
+  <header class="wrap top">
+    <div class="logo">Адвент <span>для двох</span></div>
+    <a class="btn small ghost" href="#buy">${CONFIG.PRICE} грн</a>
+  </header>
+  <main>
+    <div class="wrap hero">
+      <div>
+        <div class="badge">Грудень ${CONFIG.YEAR} · 31 день</div>
+        <h1>Адвент-календар <em>для двох</em></h1>
+        <p class="lead">З 1 по 31 грудня щодня відкривається нове завдання для вас двох: побачення, тепла розмова, маленький сюрприз. Щоб цей грудень запам'ятався.</p>
+        <button class="btn buy">Відкрити календар за ${CONFIG.PRICE} грн</button>
+        <div class="plata">Оплата через <img src="/img/plata.svg" alt="plata by mono" width="106" height="22"></div>
+        <p class="note">Одне посилання на двох · без реєстрації</p>
+        <p class="err" id="err1"></p>
+      </div>
+      <div class="tree"><div class="mini">${doors}</div></div>
+    </div>
+
+    <section class="wrap">
+      <h2>Як це працює</h2>
+      <p class="sub">Жодних застосунків і реєстрації. Відкриваєте посилання і граєте разом.</p>
+      <div class="steps">
+        <div class="step"><b>1</b><h3>Оплачуєте</h3><p>І одразу отримуєте особисте посилання на ваш календар.</p></div>
+        <div class="step"><b>2</b><h3>Ділитесь із партнером</h3><p>Надсилаєте йому те саме посилання. Календар у вас спільний.</p></div>
+        <div class="step"><b>3</b><h3>Відкриваєте щодня</h3><p>Щоночі о 00:00 за Києвом відкривається нове віконце.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2>Як виглядає календар</h2>
+      <p class="sub">Віконця відкриваються по одному щодня. Натискаєте на відкрите і бачите завдання на сьогодні.</p>
+      <div class="shots">
+        <figure><img src="/img/calendar.jpg" alt="Адвент-календар: 31 віконце, відкриті дні і відлік до наступного" width="1200" height="930" loading="lazy"><figcaption>Ваш календар 10 грудня: 10 віконець відкрито</figcaption></figure>
+        <figure><img src="/img/task.jpg" alt="Відкрите завдання дня «Купон кохання»" width="628" height="640" loading="lazy"><figcaption>Так виглядає завдання дня</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="feat">
+        <div>
+          <h2 style="text-align:left">Що всередині</h2>
+          <ul style="margin-top:22px">
+            <li><i>🗓</i><span><b>31 завдання</b>, складене під тиждень: у будні 15–20 хвилин увечері, а на вихідних побачення і прогулянки.</span></li>
+            <li><i>🎅</i><span><b>Свята в календарі:</b> Миколай, найдовша ніч, Святвечір, Різдво і новорічний фінал.</span></li>
+            <li><i>🏠</i><span><b>Нічого не треба купувати.</b> Більшість завдань виконуються вдома, удвох.</span></li>
+            <li><i>💌</i><span><b>Завдання пов'язані між собою:</b> те, що ви напишете 1 грудня, знадобиться 31-го.</span></li>
+          </ul>
+        </div>
+        <div class="samples">
+          <div class="sample"><div class="d">День 9 · середа</div><h3>Без телефонів</h3><p>30 хвилин без телефонів. Покладіть їх екраном донизу в іншій кімнаті. Тільки чай, плед і розмова.</p></div>
+          <div class="sample"><div class="d">День 13 · неділя</div><h3>Пряники наосліп</h3><p>Спечіть разом пряники. Кожен прикрашає один для іншого, і підглядати не можна.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="buy">
+      <div class="price">
+        <div class="badge" style="margin-bottom:8px">Один раз на двох</div>
+        <div class="amt">${CONFIG.PRICE} <small>грн</small></div>
+        <ul>
+          <li>31 завдання з 1 по 31 грудня</li>
+          <li>Спільне посилання для вас двох</li>
+          <li>Відкривається на будь-якому телефоні</li>
+          <li>Купили пізніше? Минулі дні відкриються одразу</li>
+        </ul>
+        <button class="btn buy">Купити за ${CONFIG.PRICE} грн</button>
+        <div class="plata">Оплата через <img src="/img/plata.svg" alt="plata by mono" width="106" height="22"></div>
+        <p class="err" id="err2"></p>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2>Питання</h2>
+      <div class="faq" style="margin-top:30px">
+        <details><summary>Коли відкриваються завдання?</summary><p>Щодня о 00:00 за київським часом, з 1 по 31 грудня. Наперед відкрити не вийде, навіть якщо дуже хочеться 🙂</p></details>
+        <details><summary>Купили вже в грудні. Що з минулими днями?</summary><p>Усі дні, що вже настали, відкриються одразу. Можете наздогнати або просто почати з сьогоднішнього.</p></details>
+        <details><summary>Як поділитися з партнером?</summary><p>Після оплати ви побачите посилання. Надішліть його партнеру, і у вас буде один спільний календар.</p></details>
+        <details><summary>Що як я загублю посилання?</summary><p>На цьому пристрої календар запам'ятається автоматично. Якщо ви зберегли його в Telegram, посилання є в чаті з ботом. Якщо ні, напишіть нам у Telegram <a href="https://t.me/${esc(CONFIG.SUPPORT_TG)}?start=advent">@${esc(CONFIG.SUPPORT_TG)}</a> або на ${esc(CONFIG.SUPPORT_EMAIL)} і вкажіть дату та суму оплати.</p></details>
+        <details><summary>Чим оплатити?</summary><p>Карткою Visa / Mastercard будь-якого банку, Apple Pay або Google Pay через захищену сторінку plata by mono.</p></details>
+        <details><summary>Чи можна повернути кошти?</summary><p>Так, протягом 14 днів з моменту оплати. Напишіть у підтримку і вкажіть дату та суму оплати. Деталі в <a href="${CONFIG.OFFER_URL}#refund">публічній оферті</a>.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <p>Від творців <a href="${CONFIG.LAPKA_URL}">Лапки в лапку</a> 🐾</p>
+    <div class="contacts">
+      <span>💬 <a href="https://t.me/${esc(CONFIG.SUPPORT_TG)}?start=advent">@${esc(CONFIG.SUPPORT_TG)}</a></span>
+      <span>✉️ <a href="mailto:${esc(CONFIG.SUPPORT_EMAIL)}">${esc(CONFIG.SUPPORT_EMAIL)}</a></span>
+      <span>🕙 ${esc(CONFIG.SUPPORT_HOURS)}</span>
+    </div>
+    <p><a href="/about.html">Про нас і контакти</a> · <a href="${CONFIG.OFFER_URL}">Публічна оферта</a> · <a href="/privacy.html">Конфіденційність</a></p>
+    <p>${esc(CONFIG.SELLER)} · Visa / Mastercard / Apple Pay / Google Pay</p>
+  </footer>`;
+  document.querySelectorAll(".buy").forEach(b => b.addEventListener("click", buy));
+  track("ViewContent", PRICE_PARAMS());
+}
+
+async function buy(e){
+  if (DEMO){ location.hash = "#calendar"; return }
+  const btns = document.querySelectorAll(".buy");
+  const errs = document.querySelectorAll(".err");
+  btns.forEach(b => { b.disabled = true; b.dataset.t = b.textContent; b.textContent = "Готуємо оплату…" });
+  errs.forEach(x => x.textContent = "");
+  try{
+    const r = await fetch(CONFIG.SUPABASE_URL + "/functions/v1/advent?action=create", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ fbp: cookie("_fbp"), fbc: cookie("_fbc") })   // для Conversions API
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.pageUrl) throw new Error(j.error || "Помилка");
+    track("InitiateCheckout", PRICE_PARAMS(), "ic_" + j.token);
+    store.set("advent_pending", j.token);   // якщо банк не поверне на сайт — підхопимо при наступному відкритті
+    location.href = j.pageUrl;
+  }catch(err){
+    errs.forEach(x => x.textContent = "Не вдалося створити оплату. Спробуйте ще раз за хвилину.");
+    btns.forEach(b => { b.disabled = false; b.textContent = b.dataset.t });
+  }
+}
+
+// Людина оплатила в застосунку банку, і її не повернуло на сайт: при наступному відкритті сайту
+// тихо перевіряємо незавершену покупку і, якщо її оплачено, одразу відкриваємо календар.
+async function resumePending(){
+  const t = store.get("advent_pending");
+  if (!t || !UUID_RE.test(t)) return;
+  try{
+    const r = await fetch(CONFIG.SUPABASE_URL + "/functions/v1/advent?action=check&k=" + encodeURIComponent(t));
+    const c = await r.json().catch(() => ({}));
+    if (c.paid){ location.replace("/?k=" + t); return }
+    if (["failure","expired","reversed"].includes(c.status) || r.status === 404) store.set("advent_pending", "");
+  }catch(e){}
+}
+
+/* =========================================================
+   КАЛЕНДАР
+   ========================================================= */
+let state = null, skew = 0, timer = null, refetching = false;
+// «Виконано»: спільне для пари, зберігається в базі (state.done). localStorage — лише запасний варіант і демо.
+const doneKey = () => "advent_done_" + token;
+const localDone = () => { try{ return new Set(JSON.parse(store.get(doneKey()) || "[]")) }catch(e){ return new Set() } };
+const getDone = () => (state && Array.isArray(state.done)) ? new Set(state.done) : localDone();
+const setLocalDone = s => store.set(doneKey(), JSON.stringify([...s]));
+async function rpc(name, body){
+  const r = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+    method:"POST",
+    headers: Object.assign({ apikey:CONFIG.SUPABASE_ANON_KEY, "Content-Type":"application/json" },
+      CONFIG.SUPABASE_ANON_KEY.startsWith("sb_") ? {} : { Authorization:"Bearer "+CONFIG.SUPABASE_ANON_KEY }),
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error("rpc " + name + " " + r.status);
+  return r.json();
+}
+async function saveDone(day, done){
+  if (DEMO || !(state && Array.isArray(state.done))){
+    const s = localDone(); done ? s.add(day) : s.delete(day); setLocalDone(s); return;
+  }
+  const before = state.done.slice();
+  state.done = done ? [...new Set([...state.done, day])] : state.done.filter(d => d !== day);   // одразу показуємо
+  try{
+    const res = await rpc("set_advent_done", { p_token: token, p_day: day, p_done: done });
+    if (res && Array.isArray(res.done)) state.done = res.done;
+  }catch(e){ state.done = before; alertLine("Не вдалося зберегти позначку. Перевірте інтернет і спробуйте ще раз.") }
+}
+// позначки, поставлені раніше в цьому браузері, один раз переносимо в базу
+async function migrateLocalDone(){
+  if (DEMO || !(state && Array.isArray(state.done))) return;
+  const local = [...localDone()].filter(d => !state.done.includes(d) && state.days.some(x => x.day === d && x.open));
+  if (!local.length) return;
+  for (const d of local){ try{ const res = await rpc("set_advent_done", { p_token: token, p_day: d, p_done: true }); if (res && Array.isArray(res.done)) state.done = res.done }catch(e){} }
+  setLocalDone(new Set());
+  renderCalendar();
+}
+function alertLine(text){
+  const el = document.getElementById("cd"); if (!el) return;
+  el.insertAdjacentHTML("afterend", `<p class="err" style="text-align:center">${esc(text)}</p>`);
+}
+const serverNow = () => Date.now() + skew;
+const demoBase = DEMO ? Date.parse(DEMO.now) - Date.now() : 0;
+
+async function fetchAdvent(){
+  if (DEMO){
+    const now = new Date(Date.now() + demoBase);
+    return { status:"ok", now: now.toISOString(), days: DEMO.days.map(d => {
+      const u = unlockAt(d.day), open = u <= now;
+      return open ? {...d, unlock_at:u.toISOString(), open:true} : {day:d.day, unlock_at:u.toISOString(), open:false};
+    })};
+  }
+  const r = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/rpc/get_advent`, {
+    method:"POST",
+    // новий publishable-ключ (sb_...) шлемо тільки в apikey, бо в Authorization він не JWT
+    headers: Object.assign({ apikey:CONFIG.SUPABASE_ANON_KEY, "Content-Type":"application/json" },
+      CONFIG.SUPABASE_ANON_KEY.startsWith("sb_") ? {} : { Authorization:"Bearer "+CONFIG.SUPABASE_ANON_KEY }),
+    body: JSON.stringify({ p_token: token })
+  });
+  if (!r.ok) throw new Error("rpc " + r.status);
+  return r.json();
+}
+
+function msg(title, text, extra=""){
+  app.innerHTML = `${DEMO?`<div class="demo-bar">Демо-перегляд</div>`:""}<div class="center-msg">${extra}<h2>${title}</h2><p>${text}</p></div>`;
+}
+
+async function showCalendar(){
+  if (!DEMO && !UUID_RE.test(token || "")){
+    msg("Посилання недійсне", "Перевірте, чи ви скопіювали його повністю.", "");
+    app.querySelector(".center-msg").insertAdjacentHTML("beforeend", `<a class="btn" href="/?home">На головну</a>`);
+    return;
+  }
+  msg("Відкриваємо календар…", "", `<div class="spinner"></div>`);
+  let data;
+  try{ data = await fetchAdvent() }catch(e){
+    msg("Не вдалося завантажити", "Перевірте інтернет і оновіть сторінку.");
+    return;
+  }
+  if (data.status === "pending"){
+    msg("Перевіряємо оплату…", "Зазвичай це кілька секунд. Не закривайте сторінку.", `<div class="spinner"></div>`);
+    let unpaid = 0;
+    for (let i = 0; i < 25 && data.status === "pending"; i++){
+      try{
+        const r = await fetch(CONFIG.SUPABASE_URL + "/functions/v1/advent?action=check&k=" + encodeURIComponent(token));
+        const c = await r.json().catch(() => ({}));
+        // created = сторінку оплати відкрили, але не оплатили; failure/expired/reversed = оплата не пройшла
+        if (["created","failure","expired","reversed"].includes(c.status)) unpaid++;
+      }catch(e){}
+      if (unpaid >= 2) break;
+      await sleep(3000);
+      try{ data = await fetchAdvent() }catch(e){}
+    }
+    if (data.status === "pending" && unpaid >= 2){
+      if (store.get("advent_token") === token) store.set("advent_token", "");
+      msg("Оплату не завершено", "Схоже, сторінку оплати закрили, не завершивши оплату. Гроші не списано, тож можна просто почати заново.");
+      app.querySelector(".center-msg").insertAdjacentHTML("beforeend", `<a class="btn" href="/?home#buy">Купити за ${CONFIG.PRICE} грн</a>`);
+      return;
+    }
+    if (data.status === "pending"){
+      msg("Оплата ще обробляється", "Якщо гроші вже списано, оновіть сторінку за хвилину. Якщо не допоможе, напишіть нам у Telegram @" + esc(CONFIG.SUPPORT_TG) + ".");
+      return;
+    }
+  }
+  if (data.status !== "ok"){
+    if (store.get("advent_token") === token) store.set("advent_token", "");
+    msg("Календар не знайдено", "Посилання недійсне або оплата не пройшла.");
+    app.querySelector(".center-msg").insertAdjacentHTML("beforeend", `<a class="btn" href="/?home">На головну</a>`);
+    return;
+  }
+  if (!DEMO){
+    const isBuyer = store.get("advent_pending") === token;   // саме цей браузер оформлював покупку (партнер не рахується)
+    if (isBuyer && !store.get("advent_px_" + token)){ track("Purchase", PRICE_PARAMS(), token); store.set("advent_px_" + token, "1") }
+    store.set("advent_token", token);
+    if (isBuyer) store.set("advent_pending", "");
+  }
+  state = data;
+  skew = Date.parse(data.now) - Date.now();
+  renderCalendar();
+  migrateLocalDone();
+}
+
+function renderCalendar(){
+  const days = state.days, done = getDone();
+  const opened = days.filter(d => d.open);
+  const today = opened.length ? opened[opened.length-1].day : 0;
+  const shareUrl = DEMO ? "https://ваш-сайт.com.ua/?k=…" : location.origin + "/?k=" + token;
+  const cells = days.map(d => {
+    const dt = new Date(d.unlock_at);
+    const wd = dt.toLocaleDateString("uk-UA", {weekday:"short", timeZone:"Europe/Kyiv"});
+    if (!d.open) return `<div class="door locked" aria-label="День ${d.day}, закрито"><span class="n">${d.day}</span><span class="s">${wd}</span></div>`;
+    const cls = ["door","open", d.day===today?"today":"", done.has(d.day)?"done":""].join(" ");
+    return `<button class="${cls}" data-day="${d.day}"><span class="n">${d.day}</span><span class="s">${esc(d.title)}</span></button>`;
+  }).join("");
+  app.innerHTML = `
+  ${DEMO ? `<div class="demo-bar">Демо: так календар виглядає 10 грудня. <a href="#" style="color:#2a1605">← на головну</a></div>` : ""}
+  <header class="wrap top"><a class="logo" href="${DEMO ? "#" : "/?home"}" style="color:inherit;text-decoration:none">Адвент <span>для двох</span></a><span class="pill">🎄 ${CONFIG.YEAR}</span></header>
+  <main class="wrap">
+    <div class="cal-head">
+      <h1>Ваш <em>грудень</em> разом</h1>
+      <div class="stats">
+        <span class="pill">Відкрито <b>${opened.length}</b> з 31</span>
+        <span class="pill">Виконано <b>${[...done].filter(n=>n<=today).length}</b></span>
+      </div>
+    </div>
+    <div class="countdown" id="cd"></div>
+    <div class="grid">${cells}</div>
+    <div class="share tg">
+      <p>📩 Збережіть календар у Telegram. Посилання не загубиться, а щоранку прийде нагадування про нове віконце. Партнер може зробити те саме.</p>
+      <a class="btn" href="${DEMO ? "#calendar" : "https://t.me/" + CONFIG.BOT_USERNAME + "?start=advent_" + token}" target="_blank" rel="noopener">Зберегти в Telegram</a>
+    </div>
+    <div class="share">
+      <p>🔗 Це посилання на ваш спільний календар. Надішліть його партнеру і збережіть собі.</p>
+      <div class="row"><input readonly value="${esc(shareUrl)}" id="shareInp"><button class="btn small" id="copyBtn">Копіювати</button></div>
+    </div>
+  </main>
+  <footer class="wrap"><p>Від творців <a href="${CONFIG.LAPKA_URL}">Лапки в лапку</a> 🐾 · <a href="https://t.me/${esc(CONFIG.SUPPORT_TG)}?start=advent">Підтримка</a> · <a href="/about.html">Контакти</a> · <a href="${CONFIG.OFFER_URL}">Оферта</a></p></footer>`;
+
+  app.querySelectorAll(".door.open").forEach(b => b.addEventListener("click", () => openDay(+b.dataset.day)));
+  document.getElementById("copyBtn").addEventListener("click", async e => {
+    const inp = document.getElementById("shareInp");
+    try{ await navigator.clipboard.writeText(inp.value); e.target.textContent = "Скопійовано ✓" }
+    catch(_){ inp.select(); e.target.textContent = "Виділено, копіюйте" }
+    setTimeout(() => e.target.textContent = "Копіювати", 2000);
+  });
+  tick(); clearInterval(timer); timer = setInterval(tick, 1000);
+}
+
+function tick(){
+  const el = document.getElementById("cd"); if (!el || !state) return;
+  const next = state.days.find(d => !d.open);
+  if (!next){ el.innerHTML = `<div class="t">🎆 З Новим роком!</div><div class="lbl">Усі 31 віконце відкрито</div>`; return }
+  const ms = Date.parse(next.unlock_at) - serverNow();
+  if (ms <= 0){
+    if (!refetching){ refetching = true; fetchAdvent().then(d => { if (d.status==="ok"){ state=d; skew=Date.parse(d.now)-Date.now(); renderCalendar() } }).finally(() => refetching=false) }
+    return;
+  }
+  const s = Math.floor(ms/1000), dd = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), sec = s%60;
+  const lbl = next.day === 1 ? "Перше віконце відкриється 1 грудня через" : `День ${next.day} відкриється через`;
+  el.innerHTML = `<div class="lbl">${lbl}</div><div class="t">${dd ? dd + " " + plural(dd,"день","дні","днів") + " " : ""}${pad(h)}:${pad(m)}:${pad(sec)}</div>`;
+}
+
+/* ---------- Модалка ---------- */
+const modal = document.getElementById("modal"), card = document.getElementById("card");
+function openDay(n){
+  const d = state.days.find(x => x.day === n); if (!d || !d.open) return;
+  const wd = new Date(d.unlock_at).toLocaleDateString("uk-UA", {weekday:"long", timeZone:"Europe/Kyiv"});
+  const isDone = getDone().has(n);
+  card.innerHTML = `
+    <button class="x" aria-label="Закрити">×</button>
+    <div class="d">${n} ${MONTH} · ${wd}</div>
+    <h3>${esc(d.title)}</h3>
+    <div class="body">${esc(d.body)}</div>
+    ${d.tip ? `<div class="tip">💡 ${esc(d.tip)}${d.link ? ` <a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.link_label || "Відкрити")} →</a>` : ""}</div>` : ""}
+    <div class="actions">
+      <button class="btn small done-btn ${isDone?"is":""}" id="doneBtn">${isDone ? "✓ Виконали" : "Позначити виконаним"}</button>
+    </div>`;
+  modal.classList.add("on");
+  card.querySelector(".x").onclick = closeModal;
+  card.querySelector("#doneBtn").onclick = async () => {
+    const willBe = !getDone().has(n);
+    closeModal();
+    const p = saveDone(n, willBe); renderCalendar();
+    await p; renderCalendar();
+  };
+}
+function closeModal(){ modal.classList.remove("on") }
+modal.addEventListener("click", e => { if (e.target === modal) closeModal() });
+addEventListener("keydown", e => { if (e.key === "Escape") closeModal() });
+
+/* ---------- Роутинг ---------- */
+const params = new URLSearchParams(location.search);
+let token = params.get("k");
+if (!DEMO){
+  // токен запам'ятовуємо тільки після підтвердженої оплати (див. showCalendar)
+  if (!token && params.get("home") === null){
+    const saved = store.get("advent_token");
+    if (saved && UUID_RE.test(saved)){ token = saved; history.replaceState(null, "", "?k=" + saved) }
+  }
+}
+if (DEMO && location.hash === "#calendar") token = "demo";
+(token ? showCalendar : showLanding)();
+if (!DEMO && !token && params.get("home") === null) resumePending();
+if (DEMO) addEventListener("hashchange", () => { token = location.hash === "#calendar" ? "demo" : null; (token ? showCalendar : showLanding)(); scrollTo(0,0) });
+
+</script>
+</body>
+</html>

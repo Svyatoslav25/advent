@@ -1,0 +1,7 @@
+# Supabase-проєкт (спільний з Лапкою): kkkdftfclzvowpyrwkqd
+# Тут лише функція адвенту. bot / api / food / tak — в інших репозиторіях, звідси НЕ деплояться.
+project_id = "kkkdftfclzvowpyrwkqd"
+
+# mono шле вебхук, а сайт викликає функцію без JWT — перевірку вимкнено (так само, як зараз у дашборді).
+[functions.advent]
+verify_jwt = false

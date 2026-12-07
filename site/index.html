@@ -149,7 +149,8 @@ footer p+p{margin-top:6px}
 .center-msg p{color:var(--muted);margin-bottom:24px}
 .spinner{width:44px;height:44px;border-radius:50%;border:4px solid rgba(241,196,106,.2);border-top-color:var(--gold);margin:0 auto 24px;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.demo-bar{position:relative;z-index:2;background:var(--gold);color:#2a1605;text-align:center;font-weight:700;font-size:14px;padding:9px 14px}
+.demo-bar{position:relative;z-index:2;background:var(--gold);color:#2a1605;text-align:center;font-weight:700;font-size:14px;padding:9px 14px;line-height:1.7}
+.demo-bar a{color:#2a1605;white-space:nowrap}
 
 /* ---------- Modal ---------- */
 .modal{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,10,20,.7);backdrop-filter:blur(4px)}
@@ -166,6 +167,111 @@ footer p+p{margin-top:6px}
 .card .actions{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
 .card .btn.done-btn{background:var(--green);color:#fff;box-shadow:none}
 .card .btn.done-btn.is{background:#e5dcc8;color:var(--green)}
+
+/* ---------- Каталог і сторінка теми ---------- */
+.cat-hero{text-align:center;padding:30px 20px 10px}
+.cat-hero h1{font-size:clamp(36px,5.5vw,60px);font-weight:800;margin-bottom:16px}
+.cat-hero h1 em{color:var(--gold);font-style:italic}
+.cat-hero p.lead{font-size:19px;color:var(--muted);max-width:34em;margin:0 auto 10px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:22px 0 6px}
+.chip{font:700 14px Manrope,sans-serif;color:var(--ink);text-decoration:none;padding:9px 15px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.chip:hover{border-color:var(--gold)}
+.featured{display:flex;gap:22px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:26px 28px;border-radius:24px;text-decoration:none;color:inherit;
+  background:linear-gradient(160deg,rgba(201,71,63,.35),rgba(30,90,68,.3));border:1px solid rgba(241,196,106,.45)}
+.featured h3{font-size:26px;margin-bottom:4px}
+.featured p{color:var(--muted)}
+.cat-block{padding:34px 0 6px}
+.cat-block h2{font-size:clamp(26px,3.4vw,34px);text-align:left;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tcard{display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:var(--r);text-decoration:none;color:inherit;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);transition:transform .15s,border-color .15s}
+.tcard:hover{transform:translateY(-3px);border-color:rgba(241,196,106,.55)}
+.tcard .e{font-size:30px;line-height:1}
+.tcard h3{font-size:21px}
+.tcard p{color:var(--muted);font-size:14.5px;flex:1}
+.tcard .from{font-weight:800;color:var(--gold);font-size:14px}
+.my-cals{max-width:620px;margin:14px auto 0;text-align:center;color:var(--muted);font-size:14px}
+.my-cals a{margin:0 6px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 20px;max-width:440px}
+.plan{position:relative;text-align:left;cursor:pointer;padding:16px 16px 14px;border-radius:16px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--ink);font-family:inherit}
+.plan b{display:block;font-size:17px}
+.plan span{display:block;font-family:"Playfair Display",serif;font-weight:800;font-size:30px;line-height:1.1;margin-top:4px}
+.plan small{color:var(--muted);font-size:13px}
+.plan.on{border-color:var(--gold);background:rgba(241,196,106,.12);box-shadow:0 0 0 3px rgba(241,196,106,.15)}
+.plan .tag{position:absolute;top:-10px;right:10px;background:var(--gold);color:#2a1605;font-size:11px;font-style:normal;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.04em}
+.theme-hero .e{font-size:64px;line-height:1;margin-bottom:14px}
+.points{list-style:none;display:grid;gap:12px;margin-top:20px}
+.points li{display:flex;gap:12px;font-size:17px}
+.points li::before{content:"✦";color:var(--gold)}
+.more{padding:20px 0 50px}
+.more h2{font-size:28px;margin-bottom:16px;text-align:left}
+@media (max-width:480px){.plans{gap:8px}.plan span{font-size:26px}}
+
+/* ---------- Головна: сайт адвентів ---------- */
+.site-top{gap:18px}
+.nav{display:flex;gap:22px;margin-left:auto}
+.nav a{color:var(--muted);text-decoration:none;font-weight:700;font-size:15px}
+.nav a:hover{color:var(--ink)}
+.car{padding-top:6px;padding-bottom:0}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:32px;outline:none}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start}
+.slide-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px;align-items:center;min-height:430px;padding:46px 50px;border-radius:32px;
+  background:radial-gradient(700px 400px at 85% 10%,rgba(255,255,255,.16),transparent 60%),linear-gradient(140deg,var(--c1),var(--c2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.slide .badge{color:#fff;border-color:rgba(255,255,255,.45);margin-bottom:18px}
+.slide h2{font-size:clamp(34px,5vw,58px);font-weight:800;text-align:left;margin-bottom:14px;color:#fff;text-wrap:balance}
+.slide p{font-size:18px;color:rgba(255,255,255,.88);max-width:28em;margin-bottom:26px}
+.slide-art{position:relative;height:330px}
+.mini-cal{position:absolute;inset:0 30px 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:18px;border-radius:22px;
+  background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.18)}
+.mini-cal i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:800;font-size:15px;
+  color:rgba(255,255,255,.5);border:1.5px dashed rgba(255,255,255,.22)}
+.mini-cal i.o{background:rgba(255,255,255,.2);border:0;color:#fff}
+.mini-cal i.now{background:linear-gradient(165deg,#ffe3a3,var(--gold) 50%,var(--gold2));color:#2a1605}
+.paper{position:absolute;right:0;bottom:22px;width:min(290px,84%);display:flex;gap:12px;align-items:center;background:var(--paper);color:#2b2118;border-radius:16px;padding:16px 18px;
+  transform:rotate(-3deg);box-shadow:0 24px 50px -18px rgba(0,0,0,.7)}
+.paper .d{display:block;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.paper b{font-family:"Playfair Display",serif;font-size:21px;line-height:1.2}
+.paper .pe{font-size:38px;line-height:1;flex:none}
+.car-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px}
+.car-btn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+.car-btn:hover{border-color:var(--gold)}
+.dots{display:flex;gap:8px}
+.dot{width:10px;height:10px;border-radius:999px;border:0;padding:0;background:rgba(255,255,255,.3);cursor:pointer;transition:width .25s,background .25s}
+.dot.on{width:30px;background:var(--gold)}
+.intro{text-align:center;padding:56px 20px 10px}
+.intro h1{font-size:clamp(32px,4.6vw,50px);margin-bottom:14px;text-wrap:balance}
+.intro h1 em{color:var(--gold);font-style:italic}
+.intro .lead{font-size:18px;color:var(--muted);max-width:36em;margin:0 auto}
+#catalog{padding-top:30px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:26px}
+.tab{font:700 14px Manrope,sans-serif;color:var(--ink);cursor:pointer;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);min-height:44px}
+.tab.on{background:var(--gold);color:#2a1605;border-color:var(--gold)}
+.tcard .e{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(150deg,var(--c1,#3a5f93),var(--c2,#213a63))}
+.tcard .cat{font-size:12px;font-weight:800;color:var(--muted)}
+.tcard.dec{border-color:rgba(241,196,106,.5);background:linear-gradient(160deg,rgba(201,71,63,.22),rgba(30,90,68,.18))}
+.tcard[hidden]{display:none}
+.perks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.perks div{padding:24px;border-radius:var(--r);background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+.perks i{font-style:normal;font-size:28px}
+.perks h3{font-size:19px;margin:10px 0 6px}
+.perks p{color:var(--muted);font-size:15px}
+.gift{display:flex;gap:28px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:38px 40px;border-radius:28px;
+  background:linear-gradient(160deg,rgba(241,196,106,.18),rgba(241,196,106,.04));border:1px solid rgba(241,196,106,.45)}
+.gift h2{text-align:left;margin-bottom:8px}
+.gift p{color:var(--muted);max-width:40em}
+@media (max-width:900px){.nav{display:none}.perks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){
+  .slide-in{grid-template-columns:1fr;padding:30px 24px 26px;gap:18px;min-height:0}
+  .slide-art{height:190px;order:-1}
+  .mini-cal{inset:0 60px 0 0;gap:5px;padding:10px}.mini-cal i{font-size:11px;border-radius:7px}
+  .paper{bottom:6px;padding:12px 14px}.paper b{font-size:17px}
+  .paper .pe{font-size:30px}
+  .slide p{font-size:16px;margin-bottom:18px}
+  .site-top .btn{padding:10px 14px;font-size:13px}
+}
+@media (max-width:480px){.perks{grid-template-columns:1fr}.gift{padding:28px 22px}.slide-cta .btn{width:100%}}
 
 @media (max-width:820px){
   .wrap.hero{grid-template-columns:1fr;gap:34px;padding-top:16px}
@@ -200,15 +306,21 @@ fbq('init','3515762101942444');fbq('track','PageView');
   <div class="card" id="card"></div>
 </div>
 
+<script src="/themes.js"></script>
 <script>
 /* =========================================================
-   НАЛАШТУВАННЯ: заповніть перед запуском
+   НАЛАШТУВАННЯ
    ========================================================= */
 const CONFIG = {
   SUPABASE_URL: "https://kkkdftfclzvowpyrwkqd.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_6_xiMaQo3i0r0Z3l6zJH_A_t-CTK_S_",
-  PRICE: 129,
+  PRICE: 129,                               // грудневий адвент
   YEAR: 2026,
+  DECEMBER_SALE_UNTIL: "2026-12-31",        // після цієї дати грудневий адвент зникає з каталогу і каруселі
+  // Теми у великому вікні на головній (по черзі). Грудневий адвент додається першим, поки йде продаж. Разом до 4.
+  HERO_THEMES: ["vidstan", "ne-vbyty", "simia", "blyzhche"],
+  // Чи вміє бот Лапки зберігати тематичні календарі (контракт v2). Поки false, кнопки «Зберегти в Telegram» у тем немає.
+  BOT_THEMES: false,
   SUPPORT_TG: "pidtrymka_lapka_bot",      // бот підтримки (без @)
   SELLER: "ФОП Коленковська Катерина Ігорівна",
   SUPPORT_EMAIL: "pidtrymkalapka@gmail.com",
@@ -220,6 +332,8 @@ const CONFIG = {
 /* ========================================================= */
 
 const DEMO = window.ADVENT_DEMO || null;
+const CATALOG = window.ADVENT_THEMES || { categories: [], themes: [] };
+const themeBySlug = s => CATALOG.themes.find(t => t.slug === s);
 const app = document.getElementById("app");
 const store = {
   get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
@@ -233,10 +347,36 @@ const plural = (n, one, few, many) => { const a=n%10,b=n%100; return a===1&&b!==
 const cookie = n => { try{ return (document.cookie.match("(^|;)\\s*" + n + "=([^;]*)") || [])[2] || "" }catch(e){ return "" } };
 // Meta Pixel: у демо не шлемо нічого
 const track = (ev, params, id) => { if (DEMO) return; try{ window.fbq && window.fbq("track", ev, params || {}, id ? {eventID: id} : undefined) }catch(e){} };
-const PRICE_PARAMS = () => ({ value: CONFIG.PRICE, currency: "UAH", content_name: "Адвент для двох" });
+const PRICE_PARAMS = () => ({ value: CONFIG.PRICE, currency: "UAH", content_name: "Адвент для двох", content_ids: ["advent-2026"], content_type: "product" });
+const themeParams = (t, days) => ({ value: days === 14 ? t.price14 : t.price30, currency: "UAH",
+  content_name: t.title + " · " + days + " днів", content_ids: [t.slug + "-" + days], content_type: "product" });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // 00:00 за Києвом у грудні = 22:00 UTC попереднього дня (UTC+2)
 const unlockAt = day => new Date(Date.UTC(CONFIG.YEAR, 11, day, -2));
+const kyivToday = () => { const d = DEMO ? new Date(Date.parse(DEMO.now)) : new Date();
+  try{ return new Intl.DateTimeFormat("en-CA", {timeZone:"Europe/Kyiv"}).format(d) }catch(e){ return d.toISOString().slice(0,10) } };
+const fmtDate = (iso, opts) => new Date(iso).toLocaleDateString("uk-UA", Object.assign({timeZone:"Europe/Kyiv"}, opts));
+
+// Мої календарі на цьому пристрої (щоб не загубити, якщо купили кілька)
+const myCals = () => { try{ return JSON.parse(store.get("advent_my") || "[]") }catch(e){ return [] } };
+const rememberCal = (tok, title) => {
+  const list = myCals().filter(x => x.t !== tok); list.unshift({t: tok, n: title}); store.set("advent_my", JSON.stringify(list.slice(0, 10)));
+};
+
+const footerHtml = () => `
+  <footer class="wrap">
+    <p>Від творців <a href="${CONFIG.LAPKA_URL}">Лапки в лапку</a> 🐾</p>
+    <div class="contacts">
+      <span>💬 <a href="https://t.me/${esc(CONFIG.SUPPORT_TG)}?start=advent">@${esc(CONFIG.SUPPORT_TG)}</a></span>
+      <span>✉️ <a href="mailto:${esc(CONFIG.SUPPORT_EMAIL)}">${esc(CONFIG.SUPPORT_EMAIL)}</a></span>
+      <span>🕙 ${esc(CONFIG.SUPPORT_HOURS)}</span>
+    </div>
+    <p><a href="/about.html">Про нас і контакти</a> · <a href="${CONFIG.OFFER_URL}">Публічна оферта</a> · <a href="/privacy.html">Конфіденційність</a></p>
+    <p>${esc(CONFIG.SELLER)} · Visa / Mastercard / Apple Pay / Google Pay</p>
+  </footer>`;
+const demoBar = () => DEMO ? `<div class="demo-bar">Демо, оплата вимкнена: <a href="/?home">Головна</a> · <a href="?december">Грудневий лендінг</a> · <a href="?t=vidstan">Сторінка теми</a> · <a href="?k=demo:ne-vbyty:30">Календар теми</a> · <a href="?k=demo">Грудневий календар</a></div>` : "";
+const PLATA = `<div class="plata">Оплата через <img src="/img/plata.svg" alt="plata by mono" width="106" height="22"></div>`;
+const brand = `Для двох <span>і не тільки</span>`;
 
 /* ---------- Сніг ---------- */
 (function snow(){
@@ -260,17 +400,18 @@ const unlockAt = day => new Date(Date.UTC(CONFIG.YEAR, 11, day, -2));
 })();
 
 /* =========================================================
-   ЛЕНДІНГ
+   ГРУДНЕВИЙ ЛЕНДІНГ (як і раніше)
    ========================================================= */
 function showLanding(){
+  document.title = "Адвент-календар для двох";
   const doors = Array.from({length:31}, (_,i) => {
     const cls = [3,8,12,17,24,25,31].includes(i+1) ? "r" : [5,13,20].includes(i+1) ? "g" : (i+1)===1 ? "y" : "";
     return `<div class="${cls}">${i+1}</div>`;
   }).join("") + `<div class="y">🎄</div>`;
   app.innerHTML = `
-  ${DEMO ? `<div class="demo-bar">Демо-перегляд: оплата вимкнена</div>` : ""}
+  ${demoBar()}
   <header class="wrap top">
-    <div class="logo">Адвент <span>для двох</span></div>
+    <a class="logo" href="/?home" style="color:inherit;text-decoration:none">Адвент <span>для двох</span></a>
     <a class="btn small ghost" href="#buy">${CONFIG.PRICE} грн</a>
   </header>
   <main>
@@ -280,7 +421,7 @@ function showLanding(){
         <h1>Адвент-календар <em>для двох</em></h1>
         <p class="lead">З 1 по 31 грудня щодня відкривається нове завдання для вас двох: побачення, тепла розмова, маленький сюрприз. Щоб цей грудень запам'ятався.</p>
         <button class="btn buy">Відкрити календар за ${CONFIG.PRICE} грн</button>
-        <div class="plata">Оплата через <img src="/img/plata.svg" alt="plata by mono" width="106" height="22"></div>
+        ${PLATA}
         <p class="note">Одне посилання на двох · без реєстрації</p>
         <p class="err" id="err1"></p>
       </div>
@@ -335,9 +476,17 @@ function showLanding(){
           <li>Купили пізніше? Минулі дні відкриються одразу</li>
         </ul>
         <button class="btn buy">Купити за ${CONFIG.PRICE} грн</button>
-        <div class="plata">Оплата через <img src="/img/plata.svg" alt="plata by mono" width="106" height="22"></div>
+        ${PLATA}
         <p class="err" id="err2"></p>
       </div>
+    </section>
+
+    <section class="wrap">
+      <a class="featured" href="/?all">
+        <div><h3>Інші адвенти на 14 або 30 днів 🎁</h3>
+        <p>Для пар на відстані, для себе, для сім'ї, для друзів і навіть для кота. Старт у будь-який день.</p></div>
+        <span class="btn small">Дивитися всі</span>
+      </a>
     </section>
 
     <section class="wrap">
@@ -352,35 +501,294 @@ function showLanding(){
       </div>
     </section>
   </main>
-  <footer class="wrap">
-    <p>Від творців <a href="${CONFIG.LAPKA_URL}">Лапки в лапку</a> 🐾</p>
-    <div class="contacts">
-      <span>💬 <a href="https://t.me/${esc(CONFIG.SUPPORT_TG)}?start=advent">@${esc(CONFIG.SUPPORT_TG)}</a></span>
-      <span>✉️ <a href="mailto:${esc(CONFIG.SUPPORT_EMAIL)}">${esc(CONFIG.SUPPORT_EMAIL)}</a></span>
-      <span>🕙 ${esc(CONFIG.SUPPORT_HOURS)}</span>
-    </div>
-    <p><a href="/about.html">Про нас і контакти</a> · <a href="${CONFIG.OFFER_URL}">Публічна оферта</a> · <a href="/privacy.html">Конфіденційність</a></p>
-    <p>${esc(CONFIG.SELLER)} · Visa / Mastercard / Apple Pay / Google Pay</p>
-  </footer>`;
-  document.querySelectorAll(".buy").forEach(b => b.addEventListener("click", buy));
+  ${footerHtml()}`;
+  document.querySelectorAll(".buy").forEach(b => b.addEventListener("click", () => buy(null, null)));
   track("ViewContent", PRICE_PARAMS());
 }
 
-async function buy(e){
-  if (DEMO){ location.hash = "#calendar"; return }
+/* =========================================================
+   КАТАЛОГ
+   ========================================================= */
+// Кольори категорій: фон слайда/картки [світліший, темніший]
+const CAT_COLORS = {
+  pairs: ["#c9473f", "#6e1a26"], distance: ["#3f6aa6", "#172a4d"], self: ["#2f8566", "#103a2c"],
+  family: ["#d48a3a", "#6b3512"], friends: ["#8457b8", "#2f1a55"], bonus: ["#2f938c", "#12403c"],
+  december: ["#b8413a", "#1e5a44"]
+};
+const DECEMBER_ITEM = () => ({
+  slug: "december", href: "?december", emoji: "🎄", title: "Адвент для двох", category: "december",
+  badge: `Грудень ${CONFIG.YEAR} · 31 день`, tagline: "31 новорічне завдання для пар з 1 по 31 грудня. Купили пізніше? Минулі дні відкриються одразу.",
+  price: `${CONFIG.PRICE} грн`, sample: { day: 13, title: "Пряники наосліп" }
+});
+const themeItem = t => ({
+  slug: t.slug, href: "?t=" + t.slug, emoji: t.emoji, title: t.title, category: t.category,
+  badge: (CATALOG.categories.find(c => c.id === t.category) || {}).title + " · 14 або 30 днів",
+  tagline: t.tagline + ".", price: `від ${t.price14} грн`, sample: t.samples[0]
+});
+
+function heroSlides(){
+  const decOn = kyivToday() <= CONFIG.DECEMBER_SALE_UNTIL;
+  const slugs = CONFIG.HERO_THEMES.filter(s => themeBySlug(s));
+  const items = slugs.map(s => themeItem(themeBySlug(s)));
+  if (decOn) items.unshift(DECEMBER_ITEM());
+  return items.slice(0, 4);
+}
+
+function slideHtml(it, i, all){
+  const [c1, c2] = CAT_COLORS[it.category] || CAT_COLORS.pairs;
+  const open = 5;
+  const doors = Array.from({length: 20}, (_, k) => `<i class="${k < open ? "o" : ""}${k === open - 1 ? " now" : ""}">${k + 1}</i>`).join("");
+  return `
+  <article class="slide" style="--c1:${c1};--c2:${c2}" aria-roledescription="слайд" aria-label="${i + 1} з ${all.length}: ${esc(it.title)}">
+    <div class="slide-in">
+      <div class="slide-txt">
+        <div class="badge">${esc(it.badge)}</div>
+        <h2>${esc(it.title)}</h2>
+        <p>${esc(it.tagline)}</p>
+        <div class="slide-cta"><a class="btn" href="${it.href}">Обрати · ${esc(it.price)}</a></div>
+      </div>
+      <div class="slide-art" aria-hidden="true">
+        <div class="mini-cal">${doors}</div>
+        <div class="paper"><span class="pe">${it.emoji}</span><span><span class="d">День ${it.sample.day}</span><b>${esc(it.sample.title)}</b></span></div>
+      </div>
+    </div>
+  </article>`;
+}
+
+function cardHtml(t){
+  const [c1, c2] = CAT_COLORS[t.category] || CAT_COLORS.pairs;
+  const cat = CATALOG.categories.find(c => c.id === t.category);
+  return `<a class="tcard" href="?t=${t.slug}" data-cat="${t.category}" style="--c1:${c1};--c2:${c2}">
+    <span class="e">${t.emoji}</span>
+    <span class="cat">${cat ? esc(cat.title) : ""}</span>
+    <h3>${esc(t.title)}</h3><p>${esc(t.tagline)}</p>
+    <span class="from">від ${t.price14} грн</span></a>`;
+}
+
+function showHome(target){
+  document.title = "Адвенти на 14 або 30 днів — для двох і не тільки";
+  const slides = heroSlides();
+  const decOn = kyivToday() <= CONFIG.DECEMBER_SALE_UNTIL;
+  const minPrice = Math.min(...CATALOG.themes.map(t => t.price14));
+  const mine = DEMO ? [] : myCals();
+  const tabs = [`<button class="tab on" data-cat="all">Усі</button>`]
+    .concat(CATALOG.categories.map(c => `<button class="tab" data-cat="${c.id}">${c.emoji} ${esc(c.title)}</button>`)).join("");
+  app.innerHTML = `
+  ${demoBar()}
+  <header class="wrap top site-top">
+    <a class="logo" href="/?home" style="color:inherit;text-decoration:none">${brand}</a>
+    <nav class="nav"><a href="#catalog">Адвенти</a><a href="#how">Як це працює</a><a href="#gift">Подарунок</a><a href="#faq">Питання</a></nav>
+    <a class="btn small" href="#catalog">Обрати адвент</a>
+  </header>
+  <main>
+    <section class="wrap car" aria-roledescription="карусель" aria-label="Популярні адвенти">
+      <div class="slides" id="slides">${slides.map(slideHtml).join("")}</div>
+      <div class="car-nav">
+        <button class="car-btn" id="prev" aria-label="Попередній">‹</button>
+        <div class="dots">${slides.map((s, i) => `<button class="dot${i ? "" : " on"}" data-i="${i}" aria-label="${esc(s.title)}"></button>`).join("")}</div>
+        <button class="car-btn" id="next" aria-label="Наступний">›</button>
+      </div>
+    </section>
+
+    <section class="wrap intro">
+      <h1>Адвенти для всіх, <em>кого любите</em></h1>
+      <p class="lead">Щодня відкривається одне маленьке завдання: для пари, для себе, для сім'ї чи компанії друзів. Старт у день покупки, ${CATALOG.themes.length} тем, від ${minPrice} грн.</p>
+      ${mine.length ? `<p class="my-cals">Ваші адвенти на цьому пристрої: ${mine.map(m => `<a href="?k=${esc(m.t)}">${esc(m.n)}</a>`).join(" · ")}</p>` : ""}
+    </section>
+
+    <section class="wrap" id="catalog">
+      <div class="tabs" role="tablist">${tabs}</div>
+      <div class="cards" id="cards">
+        ${decOn ? `<a class="tcard dec" href="?december" data-cat="pairs" style="--c1:${CAT_COLORS.december[0]};--c2:${CAT_COLORS.december[1]}">
+          <span class="e">🎄</span><span class="cat">Новорічний · до 31 грудня</span><h3>Адвент для двох</h3>
+          <p>31 завдання для пар на грудень. Минулі дні відкриються одразу</p><span class="from">${CONFIG.PRICE} грн</span></a>` : ""}
+        ${CATALOG.themes.map(cardHtml).join("")}
+      </div>
+    </section>
+
+    <section class="wrap" id="how">
+      <h2>Як це працює</h2>
+      <p class="sub">Жодних застосунків і реєстрації. Тільки посилання, яке відкривається на будь-якому телефоні.</p>
+      <div class="steps">
+        <div class="step"><b>1</b><h3>Обираєте адвент</h3><p>Тему і тривалість: 14 днів із найкращими завданнями або всі 30.</p></div>
+        <div class="step"><b>2</b><h3>Оплачуєте</h3><p>І одразу відкривається перше завдання. Посиланням діліться з тими, з ким проходите.</p></div>
+        <div class="step"><b>3</b><h3>Відкриваєте щодня</h3><p>Щоночі о 00:00 за Києвом відкривається нове віконце. Пропущені нікуди не зникають.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="perks">
+        <div><i>🗓</i><h3>Старт будь-коли</h3><p>День 1 — це день покупки. Не треба чекати понеділка чи свята.</p></div>
+        <div><i>🔗</i><h3>Одне посилання на всіх</h3><p>Для пари, сім'ї чи цілого чату друзів. Кожен відкриває у себе.</p></div>
+        <div><i>⏱</i><h3>10–30 хвилин на день</h3><p>Завдання вкладаються у звичайний вечір і майже нічого не потребують.</p></div>
+        <div><i>💬</i><h3>Живі тексти</h3><p>Написані українською, з теплом і гумором, без шаблонних порад.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap" id="gift">
+      <div class="gift">
+        <div>
+          <h2>Подаруйте адвент</h2>
+          <p>Оплатіть і надішліть посилання тому, кому даруєте: подрузі «30 днів для себе», мамі «Мама і донька», молодятам «Перший рік шлюбу». Відлік почнеться з дня оплати, тож купуйте в день, коли хочете вручити.</p>
+        </div>
+        <a class="btn" href="#catalog">Обрати подарунок</a>
+      </div>
+    </section>
+
+    <section class="wrap" id="faq">
+      <h2>Питання</h2>
+      <div class="faq" style="margin-top:30px">${themeFaq()}</div>
+    </section>
+  </main>
+  ${footerHtml()}`;
+
+  // Фільтр каталогу
+  const cards = [...app.querySelectorAll("#cards .tcard")];
+  app.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+    app.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+    cards.forEach(c => c.hidden = !(b.dataset.cat === "all" || c.dataset.cat === b.dataset.cat || (c.classList.contains("dec") && b.dataset.cat === "pairs")));
+  }));
+  initCarousel(slides.length);
+  if (target) setTimeout(() => document.getElementById(target)?.scrollIntoView(), 50);
+}
+
+let carTimer = null;
+function initCarousel(n){
+  const box = document.getElementById("slides"); if (!box) return;
+  const dots = [...app.querySelectorAll(".dot")];
+  let cur = 0, paused = false;
+  const go = i => { cur = (i + n) % n; box.scrollTo({ left: cur * box.clientWidth, behavior: "smooth" }) };
+  box.addEventListener("scroll", () => {
+    const i = Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
+    if (i !== cur && i >= 0 && i < n) cur = i;
+    dots.forEach((d, k) => d.classList.toggle("on", k === cur));
+  }, { passive: true });
+  dots.forEach(d => d.addEventListener("click", () => { go(+d.dataset.i); restart() }));
+  document.getElementById("prev").addEventListener("click", () => { go(cur - 1); restart() });
+  document.getElementById("next").addEventListener("click", () => { go(cur + 1); restart() });
+  box.addEventListener("keydown", e => { if (e.key === "ArrowRight"){ go(cur + 1); restart() } if (e.key === "ArrowLeft"){ go(cur - 1); restart() } });
+  ["mouseenter", "focusin", "touchstart"].forEach(ev => box.addEventListener(ev, () => paused = true, { passive: true }));
+  ["mouseleave", "focusout"].forEach(ev => box.addEventListener(ev, () => paused = false));
+  box.addEventListener("touchend", () => setTimeout(() => paused = false, 4000), { passive: true });
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function restart(){ clearInterval(carTimer); if (!reduce && n > 1) carTimer = setInterval(() => { if (!paused && !document.hidden && document.getElementById("slides") === box) go(cur + 1) }, 6000) }
+  restart();
+}
+
+function themeFaq(){
+  return `
+    <details><summary>Коли відкриваються завдання?</summary><p>Перше завдання відкривається одразу після оплати. Кожне наступне — щоночі о 00:00 за київським часом. Наперед підглянути не вийде 🙂</p></details>
+    <details><summary>Пропустили день. Що тепер?</summary><p>Нічого страшного: відкриті завдання нікуди не зникають. Можна виконати пропущене пізніше або два за вечір.</p></details>
+    <details><summary>Чим відрізняються 14 і 30 днів?</summary><p>30 днів — повна версія з усіма завданнями. 14 днів — найкращі 14 завдань тієї ж теми, теж зі стартом і фіналом.</p></details>
+    <details><summary>Як поділитися?</summary><p>Після оплати ви побачите посилання. Надішліть його тим, з ким проходите календар: партнеру, мамі, у чат друзів чи команди. Календар у вас буде спільний.</p></details>
+    <details><summary>Можна подарувати?</summary><p>Так. Оплатіть і надішліть посилання тому, кому даруєте. Відлік днів почнеться з дня оплати, тож краще купувати в день, коли хочете вручити подарунок.</p></details>
+    <details><summary>Що як я загублю посилання?</summary><p>На цьому пристрої календар запам'ятається автоматично. Якщо ні, напишіть нам у Telegram <a href="https://t.me/${esc(CONFIG.SUPPORT_TG)}?start=advent">@${esc(CONFIG.SUPPORT_TG)}</a> або на ${esc(CONFIG.SUPPORT_EMAIL)} і вкажіть дату та суму оплати.</p></details>
+    <details><summary>Чи можна повернути кошти?</summary><p>Так, протягом 14 днів з моменту оплати. Напишіть у підтримку і вкажіть дату та суму оплати. Деталі в <a href="${CONFIG.OFFER_URL}#refund">публічній оферті</a>.</p></details>`;
+}
+
+/* =========================================================
+   СТОРІНКА ТЕМИ
+   ========================================================= */
+const SHARE_STEP = {
+  pair: ["Ділитесь посиланням", "Надсилаєте його тому, з ким проходите. Календар у вас спільний."],
+  group: ["Кидаєте в спільний чат", "Одне посилання на всю компанію чи сім'ю. Кожен відкриває у себе."],
+  one: ["Зберігаєте собі", "Або даруєте: просто надішліть посилання тому, для кого купували."]
+};
+let chosenDays = 30;
+function showTheme(slug){
+  const t = themeBySlug(slug);
+  if (!t){ showHome(); return }
+  document.title = t.title + " — календар на 14 або 30 днів";
+  const sh = SHARE_STEP[t.audience] || SHARE_STEP.pair;
+  const others = CATALOG.themes.filter(x => x.category === t.category && x.slug !== t.slug).slice(0, 4);
+  const cat = CATALOG.categories.find(c => c.id === t.category);
+  app.innerHTML = `
+  ${demoBar()}
+  <header class="wrap top">
+    <a class="logo" href="/?home" style="color:inherit;text-decoration:none">${brand}</a>
+    <a class="btn small ghost" href="/?all">Усі адвенти</a>
+  </header>
+  <main>
+    <div class="wrap hero theme-hero">
+      <div>
+        <div class="badge">${cat ? cat.emoji + " " + esc(cat.title) : ""} · 14 або 30 днів</div>
+        <h1>${esc(t.title)}</h1>
+        <p class="lead">${esc(t.tagline)}.</p>
+        <div class="plans" role="radiogroup" aria-label="Тривалість">
+          <button class="plan" data-days="14" role="radio"><b>14 днів</b><span>${t.price14} грн</span><small>найкращі завдання</small></button>
+          <button class="plan" data-days="30" role="radio"><i class="tag">ПОВНИЙ</i><b>30 днів</b><span>${t.price30} грн</span><small>усі 30 завдань</small></button>
+        </div>
+        <button class="btn buy" id="buyBtn"></button>
+        ${PLATA}
+        <p class="note">Перше завдання одразу після оплати · без реєстрації</p>
+        <p class="err" id="err1"></p>
+      </div>
+      <div>
+        <div class="e">${t.emoji}</div>
+        <p style="font-size:17px;color:var(--ink)">${esc(t.about)}</p>
+        <ul class="points">${t.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+      </div>
+    </div>
+
+    <section class="wrap">
+      <h2>Як це працює</h2>
+      <div class="steps" style="margin-top:30px">
+        <div class="step"><b>1</b><h3>Оплачуєте</h3><p>І одразу відкривається перше завдання на сьогодні.</p></div>
+        <div class="step"><b>2</b><h3>${sh[0]}</h3><p>${sh[1]}</p></div>
+        <div class="step"><b>3</b><h3>Відкриваєте щодня</h3><p>Щоночі о 00:00 за Києвом відкривається нове віконце.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2>Приклади завдань</h2>
+      <div class="samples" style="max-width:620px;margin:30px auto 0">
+        ${t.samples.map(s => `<div class="sample"><div class="d">День ${s.day}</div><h3>${esc(s.title)}</h3><p>${esc(s.body).replace(/\n+/g, " ")}</p></div>`).join("")}
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2>Питання</h2>
+      <div class="faq" style="margin-top:30px">${themeFaq()}</div>
+    </section>
+
+    ${others.length ? `<section class="wrap more"><h2>Схожі адвенти</h2><div class="cards">${
+      others.map(o => `<a class="tcard" href="?t=${o.slug}"><span class="e">${o.emoji}</span><h3>${esc(o.title)}</h3><p>${esc(o.tagline)}</p><span class="from">від ${o.price14} грн</span></a>`).join("")
+    }</div><p style="text-align:center;margin-top:22px"><a class="btn small ghost" href="?all">Усі адвенти</a></p></section>` : ""}
+  </main>
+  ${footerHtml()}`;
+
+  const setDays = d => {
+    chosenDays = d;
+    app.querySelectorAll(".plan").forEach(b => { const on = +b.dataset.days === d; b.classList.toggle("on", on); b.setAttribute("aria-checked", on) });
+    document.getElementById("buyBtn").textContent = `Купити ${d} днів за ${d === 14 ? t.price14 : t.price30} грн`;
+  };
+  app.querySelectorAll(".plan").forEach(b => b.addEventListener("click", () => setDays(+b.dataset.days)));
+  setDays(30);
+  document.getElementById("buyBtn").addEventListener("click", () => buy(t, chosenDays));
+  track("ViewContent", themeParams(t, 30));
+}
+
+/* =========================================================
+   ОПЛАТА
+   ========================================================= */
+async function buy(theme, days){
+  if (DEMO){ location.hash = theme ? `cal-${theme.slug}-${days}` : "cal-december"; return }
   const btns = document.querySelectorAll(".buy");
   const errs = document.querySelectorAll(".err");
   btns.forEach(b => { b.disabled = true; b.dataset.t = b.textContent; b.textContent = "Готуємо оплату…" });
   errs.forEach(x => x.textContent = "");
   try{
+    const body = { fbp: cookie("_fbp"), fbc: cookie("_fbc") };   // для Conversions API
+    if (theme){ body.theme = theme.slug; body.days = days }
     const r = await fetch(CONFIG.SUPABASE_URL + "/functions/v1/advent?action=create", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ fbp: cookie("_fbp"), fbc: cookie("_fbc") })   // для Conversions API
+      method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.pageUrl) throw new Error(j.error || "Помилка");
-    track("InitiateCheckout", PRICE_PARAMS(), "ic_" + j.token);
+    const params = theme ? themeParams(theme, days) : PRICE_PARAMS();
+    track("InitiateCheckout", params, "ic_" + j.token);
     store.set("advent_pending", j.token);   // якщо банк не поверне на сайт — підхопимо при наступному відкритті
+    store.set("advent_px_params_" + j.token, JSON.stringify(params));
     location.href = j.pageUrl;
   }catch(err){
     errs.forEach(x => x.textContent = "Не вдалося створити оплату. Спробуйте ще раз за хвилину.");
@@ -450,7 +858,17 @@ const demoBase = DEMO ? Date.parse(DEMO.now) - Date.now() : 0;
 async function fetchAdvent(){
   if (DEMO){
     const now = new Date(Date.now() + demoBase);
-    return { status:"ok", now: now.toISOString(), days: DEMO.days.map(d => {
+    const [, slug, len] = String(token).split(":");
+    if (slug && DEMO.themes && DEMO.themes[slug]){
+      const t = themeBySlug(slug), L = +len === 14 ? 14 : 30;
+      const list = DEMO.themes[slug].filter(x => L === 30 || x.short);
+      const start = new Date(Date.UTC(2026, 11, 1, -2));   // демо: старт 1 грудня, сьогодні 10-й день
+      return { status:"ok", kind:"theme", now: now.toISOString(), length: L,
+        theme: { slug, title: t.title, emoji: t.emoji, audience: t.audience, category: t.category },
+        days: list.map((d, i) => { const u = new Date(start.getTime() + i*86400000), open = u <= now;
+          return open ? {...d, day:i+1, unlock_at:u.toISOString(), open:true} : {day:i+1, unlock_at:u.toISOString(), open:false} }) };
+    }
+    return { status:"ok", kind:"december", now: now.toISOString(), days: DEMO.days.map(d => {
       const u = unlockAt(d.day), open = u <= now;
       return open ? {...d, unlock_at:u.toISOString(), open:true} : {day:d.day, unlock_at:u.toISOString(), open:false};
     })};
@@ -467,7 +885,7 @@ async function fetchAdvent(){
 }
 
 function msg(title, text, extra=""){
-  app.innerHTML = `${DEMO?`<div class="demo-bar">Демо-перегляд</div>`:""}<div class="center-msg">${extra}<h2>${title}</h2><p>${text}</p></div>`;
+  app.innerHTML = `${demoBar()}<div class="center-msg">${extra}<h2>${title}</h2><p>${text}</p></div>`;
 }
 
 async function showCalendar(){
@@ -499,7 +917,7 @@ async function showCalendar(){
     if (data.status === "pending" && unpaid >= 2){
       if (store.get("advent_token") === token) store.set("advent_token", "");
       msg("Оплату не завершено", "Схоже, сторінку оплати закрили, не завершивши оплату. Гроші не списано, тож можна просто почати заново.");
-      app.querySelector(".center-msg").insertAdjacentHTML("beforeend", `<a class="btn" href="/?home#buy">Купити за ${CONFIG.PRICE} грн</a>`);
+      app.querySelector(".center-msg").insertAdjacentHTML("beforeend", `<a class="btn" href="/?home">На головну</a>`);
       return;
     }
     if (data.status === "pending"){
@@ -513,10 +931,16 @@ async function showCalendar(){
     app.querySelector(".center-msg").insertAdjacentHTML("beforeend", `<a class="btn" href="/?home">На головну</a>`);
     return;
   }
+  const isTheme = data.kind === "theme";
   if (!DEMO){
     const isBuyer = store.get("advent_pending") === token;   // саме цей браузер оформлював покупку (партнер не рахується)
-    if (isBuyer && !store.get("advent_px_" + token)){ track("Purchase", PRICE_PARAMS(), token); store.set("advent_px_" + token, "1") }
+    if (isBuyer && !store.get("advent_px_" + token)){
+      let params = PRICE_PARAMS();
+      try{ params = JSON.parse(store.get("advent_px_params_" + token)) || params }catch(e){}
+      track("Purchase", params, token); store.set("advent_px_" + token, "1");
+    }
     store.set("advent_token", token);
+    rememberCal(token, isTheme ? data.theme.emoji + " " + data.theme.title : "🎄 Адвент для двох");
     if (isBuyer) store.set("advent_pending", "");
   }
   state = data;
@@ -525,39 +949,50 @@ async function showCalendar(){
   migrateLocalDone();
 }
 
+const SHARE_TEXT = {
+  pair: "🔗 Це посилання на ваш спільний календар. Надішліть його тому, з ким проходите, і збережіть собі.",
+  group: "🔗 Це посилання на ваш спільний календар. Киньте його в спільний чат, щоб кожен відкривав у себе.",
+  one: "🔗 Це посилання на ваш календар. Збережіть його собі. Купували в подарунок? Просто надішліть його."
+};
+
 function renderCalendar(){
   const days = state.days, done = getDone();
+  const isTheme = state.kind === "theme";
+  const total = days.length;
   const opened = days.filter(d => d.open);
   const today = opened.length ? opened[opened.length-1].day : 0;
-  const shareUrl = DEMO ? "https://ваш-сайт.com.ua/?k=…" : location.origin + "/?k=" + token;
+  const shareUrl = DEMO ? "https://dliadvokh.com.ua/?k=…" : location.origin + "/?k=" + token;
   const cells = days.map(d => {
-    const dt = new Date(d.unlock_at);
-    const wd = dt.toLocaleDateString("uk-UA", {weekday:"short", timeZone:"Europe/Kyiv"});
-    if (!d.open) return `<div class="door locked" aria-label="День ${d.day}, закрито"><span class="n">${d.day}</span><span class="s">${wd}</span></div>`;
+    const sub = isTheme ? fmtDate(d.unlock_at, {day:"numeric", month:"numeric"}) : fmtDate(d.unlock_at, {weekday:"short"});
+    if (!d.open) return `<div class="door locked" aria-label="День ${d.day}, закрито"><span class="n">${d.day}</span><span class="s">${sub}</span></div>`;
     const cls = ["door","open", d.day===today?"today":"", done.has(d.day)?"done":""].join(" ");
     return `<button class="${cls}" data-day="${d.day}"><span class="n">${d.day}</span><span class="s">${esc(d.title)}</span></button>`;
   }).join("");
+  const th = state.theme || {};
+  const showTg = !isTheme || CONFIG.BOT_THEMES;
+  const homeHref = DEMO ? "?all" : (isTheme ? "/?all" : "/?home");
   app.innerHTML = `
-  ${DEMO ? `<div class="demo-bar">Демо: так календар виглядає 10 грудня. <a href="#" style="color:#2a1605">← на головну</a></div>` : ""}
-  <header class="wrap top"><a class="logo" href="${DEMO ? "#" : "/?home"}" style="color:inherit;text-decoration:none">Адвент <span>для двох</span></a><span class="pill">🎄 ${CONFIG.YEAR}</span></header>
+  ${demoBar()}
+  <header class="wrap top"><a class="logo" href="${homeHref}" style="color:inherit;text-decoration:none">${isTheme ? brand : "Адвент <span>для двох</span>"}</a><span class="pill">${isTheme ? esc(th.emoji) + " " + total + " " + plural(total,"день","дні","днів") : "🎄 " + CONFIG.YEAR}</span></header>
   <main class="wrap">
     <div class="cal-head">
-      <h1>Ваш <em>грудень</em> разом</h1>
+      <h1>${isTheme ? `<em>${esc(th.title)}</em>` : `Ваш <em>грудень</em> разом`}</h1>
       <div class="stats">
-        <span class="pill">Відкрито <b>${opened.length}</b> з 31</span>
+        <span class="pill">Відкрито <b>${opened.length}</b> з ${total}</span>
         <span class="pill">Виконано <b>${[...done].filter(n=>n<=today).length}</b></span>
       </div>
     </div>
     <div class="countdown" id="cd"></div>
     <div class="grid">${cells}</div>
-    <div class="share tg">
-      <p>📩 Збережіть календар у Telegram. Посилання не загубиться, а щоранку прийде нагадування про нове віконце. Партнер може зробити те саме.</p>
-      <a class="btn" href="${DEMO ? "#calendar" : "https://t.me/" + CONFIG.BOT_USERNAME + "?start=advent_" + token}" target="_blank" rel="noopener">Зберегти в Telegram</a>
-    </div>
+    ${showTg ? `<div class="share tg">
+      <p>📩 Збережіть календар у Telegram. Посилання не загубиться, а щоранку прийде нагадування про нове віконце.${isTheme && th.audience === "one" ? "" : " Інші учасники можуть зробити те саме."}</p>
+      <a class="btn" href="${DEMO ? "#" : "https://t.me/" + CONFIG.BOT_USERNAME + "?start=advent_" + token}" target="_blank" rel="noopener">Зберегти в Telegram</a>
+    </div>` : ""}
     <div class="share">
-      <p>🔗 Це посилання на ваш спільний календар. Надішліть його партнеру і збережіть собі.</p>
+      <p>${isTheme ? SHARE_TEXT[th.audience] || SHARE_TEXT.pair : "🔗 Це посилання на ваш спільний календар. Надішліть його партнеру і збережіть собі."}</p>
       <div class="row"><input readonly value="${esc(shareUrl)}" id="shareInp"><button class="btn small" id="copyBtn">Копіювати</button></div>
     </div>
+    ${isTheme ? `<p style="text-align:center;margin:-10px 0 40px"><a href="${DEMO ? "?all" : "/?all"}">Інші адвенти →</a></p>` : ""}
   </main>
   <footer class="wrap"><p>Від творців <a href="${CONFIG.LAPKA_URL}">Лапки в лапку</a> 🐾 · <a href="https://t.me/${esc(CONFIG.SUPPORT_TG)}?start=advent">Підтримка</a> · <a href="/about.html">Контакти</a> · <a href="${CONFIG.OFFER_URL}">Оферта</a></p></footer>`;
 
@@ -573,15 +1008,21 @@ function renderCalendar(){
 
 function tick(){
   const el = document.getElementById("cd"); if (!el || !state) return;
+  const isTheme = state.kind === "theme";
   const next = state.days.find(d => !d.open);
-  if (!next){ el.innerHTML = `<div class="t">🎆 З Новим роком!</div><div class="lbl">Усі 31 віконце відкрито</div>`; return }
+  if (!next){
+    el.innerHTML = isTheme
+      ? `<div class="t">🎉 Усі віконця відкрито</div><div class="lbl">Ви дійшли до фіналу. Загляньте в останнє завдання</div>`
+      : `<div class="t">🎆 З Новим роком!</div><div class="lbl">Усі 31 віконце відкрито</div>`;
+    return;
+  }
   const ms = Date.parse(next.unlock_at) - serverNow();
   if (ms <= 0){
     if (!refetching){ refetching = true; fetchAdvent().then(d => { if (d.status==="ok"){ state=d; skew=Date.parse(d.now)-Date.now(); renderCalendar() } }).finally(() => refetching=false) }
     return;
   }
   const s = Math.floor(ms/1000), dd = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), sec = s%60;
-  const lbl = next.day === 1 ? "Перше віконце відкриється 1 грудня через" : `День ${next.day} відкриється через`;
+  const lbl = !isTheme && next.day === 1 ? "Перше віконце відкриється 1 грудня через" : `День ${next.day} відкриється через`;
   el.innerHTML = `<div class="lbl">${lbl}</div><div class="t">${dd ? dd + " " + plural(dd,"день","дні","днів") + " " : ""}${pad(h)}:${pad(m)}:${pad(sec)}</div>`;
 }
 
@@ -589,11 +1030,13 @@ function tick(){
 const modal = document.getElementById("modal"), card = document.getElementById("card");
 function openDay(n){
   const d = state.days.find(x => x.day === n); if (!d || !d.open) return;
-  const wd = new Date(d.unlock_at).toLocaleDateString("uk-UA", {weekday:"long", timeZone:"Europe/Kyiv"});
   const isDone = getDone().has(n);
+  const head = state.kind === "theme"
+    ? `День ${n} · ${fmtDate(d.unlock_at, {day:"numeric", month:"long"})}`
+    : `${n} ${MONTH} · ${fmtDate(d.unlock_at, {weekday:"long"})}`;
   card.innerHTML = `
     <button class="x" aria-label="Закрити">×</button>
-    <div class="d">${n} ${MONTH} · ${wd}</div>
+    <div class="d">${head}</div>
     <h3>${esc(d.title)}</h3>
     <div class="body">${esc(d.body)}</div>
     ${d.tip ? `<div class="tip">💡 ${esc(d.tip)}${d.link ? ` <a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.link_label || "Відкрити")} →</a>` : ""}</div>` : ""}
@@ -613,21 +1056,58 @@ function closeModal(){ modal.classList.remove("on") }
 modal.addEventListener("click", e => { if (e.target === modal) closeModal() });
 addEventListener("keydown", e => { if (e.key === "Escape") closeModal() });
 
-/* ---------- Роутинг ---------- */
-const params = new URLSearchParams(location.search);
-let token = params.get("k");
-if (!DEMO){
-  // токен запам'ятовуємо тільки після підтвердженої оплати (див. showCalendar)
-  if (!token && params.get("home") === null){
+/* ---------- Роутинг ----------
+   /?k=<токен>   календар (грудневий або тематичний)
+   /?t=<тема>    сторінка теми
+   /?all         головна, прокручена до каталогу
+   /?december    грудневий лендінг
+   /?home        головна без автопереходу в збережений календар
+   /             головна (сайт адвентів); якщо на пристрої є оплачений календар — відкриває його */
+// Демо (артефакт) отримує маршрут тільки з простого #якоря: #all, #december, #t-<тема>, #cal-<тема>-<14|30>, #cal-december
+const demoQuery = () => {
+  const h = location.hash.slice(1);
+  if (h === "all" || h === "december") return h;
+  if (h === "cal-december") return "k=demo";
+  let m = h.match(/^t-([a-z0-9-]+)$/); if (m) return "t=" + m[1];
+  m = h.match(/^cal-([a-z0-9-]+)-(14|30)$/); if (m) return "k=demo:" + m[1] + ":" + m[2];
+  return "";
+};
+const toDemoHash = q => {
+  const u = new URLSearchParams(q.replace(/^\?/, ""));
+  if (u.get("t")) return "t-" + u.get("t");
+  const k = u.get("k");
+  if (k) { const [, sl, len] = k.split(":"); return sl ? `cal-${sl}-${len}` : "cal-december" }
+  if (u.has("all")) return "all";
+  if (u.has("december")) return "december";
+  return "";
+};
+let params, token;
+function route(){
+  params = new URLSearchParams(DEMO ? demoQuery() : location.search);
+  token = params.get("k");
+  const isRoot = !token && ["t","all","december","home"].every(k => params.get(k) === null);
+  if (!DEMO && isRoot){
+    // токен запам'ятовуємо тільки після підтвердженої оплати (див. showCalendar)
     const saved = store.get("advent_token");
     if (saved && UUID_RE.test(saved)){ token = saved; history.replaceState(null, "", "?k=" + saved) }
   }
+  clearInterval(timer); closeModal();
+  if (token) showCalendar();
+  else if (params.get("t") !== null) showTheme(params.get("t"));
+  else if (params.get("december") !== null) showLanding();
+  else showHome(params.get("all") !== null ? "catalog" : null);
 }
-if (DEMO && location.hash === "#calendar") token = "demo";
-(token ? showCalendar : showLanding)();
-if (!DEMO && !token && params.get("home") === null) resumePending();
-if (DEMO) addEventListener("hashchange", () => { token = location.hash === "#calendar" ? "demo" : null; (token ? showCalendar : showLanding)(); scrollTo(0,0) });
-
+route();
+if (!DEMO && !token) resumePending();
+if (DEMO){
+  addEventListener("hashchange", () => { route(); scrollTo(0,0) });
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]"); if (!a) return;
+    const href = a.getAttribute("href");
+    if (href.startsWith("#") && href.length > 1){ e.preventDefault(); document.getElementById(href.slice(1))?.scrollIntoView({behavior:"smooth"}); return }
+    if (href.startsWith("?") || href.startsWith("/?")){ e.preventDefault(); location.hash = toDemoHash(href.replace(/^\//, "")) || "home" }
+  });
+}
 </script>
 </body>
 </html>

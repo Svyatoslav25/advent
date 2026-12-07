@@ -2,6 +2,7 @@
 // Деплой: supabase functions deploy advent --no-verify-jwt
 //
 //   POST ?action=create            → створює токен + рахунок mono, повертає { pageUrl, token }
+//                                    тіло: {} = грудневий адвент; { theme: "<slug>", days: 14|30 } = тема зі стартом у день оплати
 //   GET  ?action=check&k=<token>   → перепитує статус оплати в mono (підстраховка після редіректу)
 //   POST ?action=webhook           → вебхук mono
 //
@@ -59,33 +60,37 @@ async function mono(path: string, method = "GET", body?: unknown) {
   return data;
 }
 
-async function countPaid(): Promise<number | null> {
+// Кількість продажів і виручка (грудневі покупки без price_kop рахуються за PRICE_KOP)
+async function salesTotals(): Promise<{ count: number; uah: number } | null> {
   try {
-    const r = await fetch(`${SB_URL}/rest/v1/advent_access?paid=eq.true&select=token`, {
-      method: "HEAD",
-      headers: {
-        apikey: SB_KEY,
-        ...(SB_KEY.startsWith("sb_") ? {} : { Authorization: `Bearer ${SB_KEY}` }),
-        Prefer: "count=exact",
-        Range: "0-0",
-      },
-    });
-    const total = r.headers.get("content-range")?.split("/")[1];
-    return total ? Number(total) : null;
+    const rows = await sb("advent_access?paid=eq.true&select=price_kop") as { price_kop: number | null }[];
+    return { count: rows.length, uah: rows.reduce((a, r) => a + (r.price_kop ?? PRICE_KOP), 0) / 100 };
   } catch {
     return null;
   }
 }
 
-async function notifyPurchase(token: string, s: Record<string, unknown>) {
+// Назва товару для рахунку, сповіщення і пікселя
+async function productName(theme: string | null, days: number | null): Promise<string> {
+  if (!theme) return "Адвент-календар для двох";
+  const t = (await sb(`advent_themes?slug=eq.${encodeURIComponent(theme)}&select=title`))?.[0];
+  return `Календар «${t?.title ?? theme}» · ${days} днів`;
+}
+
+async function notifyPurchase(row: Record<string, unknown>, s: Record<string, unknown>) {
   if (!NOTIFY_BOT_TOKEN || !NOTIFY_CHAT_IDS.length) return;
   try {
-    const total = await countPaid();
+    const token = row.token as string;
+    const [total, name] = await Promise.all([
+      salesTotals(),
+      productName(row.theme as string | null, row.days as number | null).catch(() => String(row.theme ?? "")),
+    ]);
     const card = (s.paymentInfo as Record<string, unknown> | undefined)?.maskedPan ?? "";
     const text =
-      `🎄 <b>Нова покупка адвенту!</b> +${(Number(s.amount) / 100).toFixed(0)} грн\n` +
+      `${row.theme ? "🎁" : "🎄"} <b>Нова покупка!</b> +${(Number(s.amount) / 100).toFixed(0)} грн\n` +
+      `${name}\n` +
       (card ? `💳 ${card}\n` : "") +
-      (total !== null ? `📊 Усього продажів: <b>${total}</b> (${total * PRICE_KOP / 100} грн)\n` : "") +
+      (total ? `📊 Усього продажів: <b>${total.count}</b> (${total.uah} грн)\n` : "") +
       `🔗 <code>${SITE}/?k=${token}</code>`;
     await Promise.all(NOTIFY_CHAT_IDS.map((chat_id) =>
       fetch(`https://api.telegram.org/bot${NOTIFY_BOT_TOKEN}/sendMessage`, {
@@ -115,7 +120,13 @@ async function sendCapiPurchase(row: Record<string, unknown>, s: Record<string, 
         action_source: "website",
         event_source_url: `${SITE}/`,
         user_data,
-        custom_data: { value: Number(s.amount) / 100, currency: "UAH", content_name: "Адвент для двох" },
+        custom_data: {
+          value: Number(s.amount) / 100,
+          currency: "UAH",
+          content_name: row.theme ? `Календар ${row.theme} ${row.days}` : "Адвент для двох",
+          content_ids: [row.theme ? `${row.theme}-${row.days}` : "advent-2026"],
+          content_type: "product",
+        },
       }],
     };
     const r = await fetch(
@@ -131,8 +142,10 @@ async function sendCapiPurchase(row: Record<string, unknown>, s: Record<string, 
 // Вебхуку не довіряємо: статус завжди перепитуємо в mono, тож підробити оплату не вийде.
 async function syncInvoice(invoiceId: string) {
   const s = await mono(`/api/merchant/invoice/status?invoiceId=${encodeURIComponent(invoiceId)}`);
-  const paid = s.status === "success" && Number(s.amount) >= PRICE_KOP;
+  const own = (await sb(`advent_access?invoice_id=eq.${encodeURIComponent(invoiceId)}&select=price_kop`))?.[0];
+  const paid = s.status === "success" && Number(s.amount) >= (own?.price_kop ?? PRICE_KOP);
   if (paid) {
+    // start_date для тем ставить тригер advent_set_start у базі
     // paid=eq.false: оновиться лише раз, тож і сповіщення прийде рівно одне на покупку
     const rows = await sb(
       `advent_access?invoice_id=eq.${encodeURIComponent(invoiceId)}&paid=eq.false`,
@@ -140,7 +153,7 @@ async function syncInvoice(invoiceId: string) {
       { paid: true, paid_at: new Date().toISOString() },
     );
     if (Array.isArray(rows) && rows.length) {
-      await Promise.all([notifyPurchase(rows[0].token, s), sendCapiPurchase(rows[0], s)]);
+      await Promise.all([notifyPurchase(rows[0], s), sendCapiPurchase(rows[0], s)]);
     }
   }
   return { paid, status: s.status };
@@ -152,21 +165,40 @@ async function create(req: Request) {
   const b = await req.json().catch(() => ({})) as Record<string, unknown>;
   const clip = (v: unknown, n: number) => (typeof v === "string" && v ? v.slice(0, n) : null);
   const ip = (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? "").trim();
+
+  // Тема зі стартом у день оплати: ціну і назву беремо тільки з бази, не з браузера
+  let theme: string | null = null, days: number | null = null, price = PRICE_KOP, name = "Адвент-календар для двох",
+    code = "advent-2026";
+  if (b.theme !== undefined && b.theme !== null && b.theme !== "") {
+    if (typeof b.theme !== "string" || !/^[a-z0-9-]{2,40}$/.test(b.theme) || ![14, 30].includes(Number(b.days))) {
+      return json({ error: "bad_product" }, 400);
+    }
+    const t = (await sb(`advent_themes?slug=eq.${b.theme}&active=eq.true&select=title,price14_kop,price30_kop`))?.[0];
+    if (!t) return json({ error: "bad_product" }, 400);
+    theme = b.theme;
+    days = Number(b.days);
+    price = days === 14 ? t.price14_kop : t.price30_kop;
+    name = `Календар «${t.title}» · ${days} днів`;
+    code = `${theme}-${days}`;
+  }
+
   await sb("advent_access", "POST", {
     token,
+    theme,
+    days,
+    price_kop: theme ? price : null,
     client_ip: ip || null,
     client_ua: clip(req.headers.get("user-agent"), 500),
     fbp: clip(b.fbp, 200),
     fbc: clip(b.fbc, 500),
   });
-  const name = "Адвент-календар для двох";
   const inv = await mono("/api/merchant/invoice/create", "POST", {
-    amount: PRICE_KOP,
+    amount: price,
     ccy: 980,
     merchantPaymInfo: {
       reference: token,
       destination: name,
-      basketOrder: [{ name, qty: 1, sum: PRICE_KOP, code: "advent-2026", unit: "шт." }],
+      basketOrder: [{ name, qty: 1, sum: price, code, unit: "шт." }],
     },
     redirectUrl: `${SITE}/?k=${token}`,
     webHookUrl: `${FN_URL}?action=webhook`,

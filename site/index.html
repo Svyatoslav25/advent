@@ -197,6 +197,19 @@ footer p+p{margin-top:6px}
 .cat-block{padding:34px 0 6px}
 .cat-block h2{font-size:clamp(26px,3.4vw,34px);text-align:left;margin-bottom:16px}
 .next{margin:34px 0 10px;padding:26px;border:1px solid rgba(241,196,106,.45);border-radius:var(--r);background:linear-gradient(160deg,rgba(241,196,106,.10),rgba(255,255,255,.02))}
+.bundle-ban{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:22px;padding:22px 24px;border-radius:var(--r);border:1px solid rgba(241,196,106,.45);background:linear-gradient(160deg,rgba(241,196,106,.12),rgba(255,255,255,.02))}
+.bundle-ban h3{font-size:22px;margin-bottom:4px}.bundle-ban p{color:var(--muted);font-size:14.5px}
+.pick .tcard{cursor:pointer;position:relative;font:inherit;text-align:left}
+.pick .tcard.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.pick .tcard .chk{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-weight:800;color:#2a1605}
+.pick .tcard.on .chk{background:var(--gold);border-color:var(--gold)}
+.pick .tcard[disabled]{opacity:.45;cursor:not-allowed}
+.pick-bar{position:sticky;bottom:12px;z-index:5;margin:22px auto 30px;max-width:620px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px 14px 22px;border-radius:999px;background:rgba(12,27,48,.92);border:1px solid rgba(241,196,106,.45);backdrop-filter:blur(8px)}
+.pick-bar b{color:var(--gold)}
+@media (max-width:560px){.pick-bar{bottom:76px;border-radius:22px;padding:12px 14px}.pick-bar .btn{width:100%}}
+.bundle-list{display:grid;gap:10px;margin-top:14px}
+.bundle-list a{display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.05);text-decoration:none;color:inherit}
+.bundle-list a span.s{margin-left:auto;font-size:13px;color:var(--muted)}
 .fin-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.fin-note{color:var(--muted);font-size:14px}
 .next h2{margin:0 0 6px}.next .lead{color:var(--muted);margin:0 0 18px}.next .next-gift{margin:18px 0 0;text-align:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
@@ -334,6 +347,7 @@ const CONFIG = {
   SUPABASE_URL: "https://kkkdftfclzvowpyrwkqd.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_6_xiMaQo3i0r0Z3l6zJH_A_t-CTK_S_",
   PRICE: 129,                               // грудневий адвент
+  BUNDLE_PRICE: 399,                        // набір «3 теми по 30 днів»; справжня ціна — advent_offers.bundle3
   FINISH_PRICE: 49,                         // «завершити календар» (дні 15–30); справжня ціна — advent_themes.finish_kop
   YEAR: 2026,
   DECEMBER_SALE_UNTIL: "2026-12-31",        // після цієї дати грудневий адвент зникає з каталогу і каруселі
@@ -643,6 +657,7 @@ function showHome(target){
           <p>31 завдання для пар на грудень. Минулі дні відкриються одразу</p><span class="from">${CONFIG.PRICE} грн</span></a>` : ""}
         ${CATALOG.themes.map(cardHtml).join("")}
       </div>
+      ${bundleBanner()}
     </section>
 
     <section class="wrap" id="how">
@@ -668,7 +683,7 @@ function showHome(target){
       <div class="gift">
         <div>
           <h2>Подаруйте адвент</h2>
-          <p>Оплатіть і надішліть посилання тому, кому даруєте: подрузі «30 днів для себе», мамі «Мама і донька», молодятам «Перший рік шлюбу». Відлік почнеться з дня оплати, тож купуйте в день, коли хочете вручити.</p>
+          <p>Подрузі «30 днів для себе», мамі «Мама і донька», молодятам «Перший рік шлюбу». Перед оплатою позначте «🎁 Це подарунок»: ви отримаєте листівку з посиланням, а календар почнеться, коли отримувач його відкриє.</p>
         </div>
         <a class="btn" href="#catalog">Обрати подарунок</a>
       </div>
@@ -767,6 +782,7 @@ function showTheme(slug){
         <button class="btn buy" id="buyBtn"></button>
         ${PLATA}
         <p class="note" id="buyNote">Перше завдання одразу після оплати · без реєстрації</p>
+        <p class="note">💡 Або <a href="${DEMO ? "" : "/"}?bundle=${t.slug}">3 теми по 30 днів за ${CONFIG.BUNDLE_PRICE} грн</a> замість ${t.price30 * 3}: цю і ще дві на вибір</p>
         <p class="err" id="err1"></p>
       </div>
       <div>
@@ -824,10 +840,61 @@ function showTheme(slug){
 }
 
 /* =========================================================
+   НАБІР «3 ТЕМИ»: перша стартує в день оплати, дві інші — коли натиснете «Почати»
+   ========================================================= */
+function bundleBanner(){
+  const full = CATALOG.themes.length ? CATALOG.themes[0].price30 * 3 : 0;
+  return `<div class="bundle-ban"><div><h3>3 календарі за ${CONFIG.BUNDLE_PRICE} грн</h3>
+    <p>Будь-які три теми по 30 днів${full ? ` замість ${full} грн` : ""}. Перший почнеться одразу, наступні — коли захочете.</p></div>
+    <a class="btn small" href="${DEMO ? "" : "/"}?bundle">Обрати 3 теми</a></div>`;
+}
+function showBundle(pre){
+  document.title = `3 календарі за ${CONFIG.BUNDLE_PRICE} грн`;
+  let picked = pre && themeBySlug(pre) ? [pre] : [];
+  const full = (sl) => sl.reduce((a, x) => a + (themeBySlug(x)?.price30 || 0), 0);
+  app.innerHTML = `${demoBar()}
+  <header class="wrap top"><a class="logo" href="${DEMO ? "" : "/"}?home" style="color:inherit;text-decoration:none">${brand}</a><a class="btn small ghost" href="${DEMO ? "" : "/"}?all">Усі адвенти</a></header>
+  <main class="wrap">
+    <div class="hero" style="padding-bottom:10px"><div>
+      <div class="badge">Набір · 3 × 30 днів</div>
+      <h1>3 календарі за ${CONFIG.BUNDLE_PRICE} грн</h1>
+      <p class="lead">Оберіть будь-які три теми. Перший календар почнеться одразу після оплати, а два інші — коли натиснете «Почати»: хоч наступного дня, хоч через місяць.</p>
+    </div></div>
+    <div class="cards pick" id="pick">${CATALOG.themes.map(t => {
+      const [c1, c2] = CAT_COLORS[t.category] || CAT_COLORS.pairs;
+      return `<button type="button" class="tcard" data-slug="${t.slug}" style="--c1:${c1};--c2:${c2}"><span class="chk"></span><span class="e">${t.emoji}</span><h3>${esc(t.title)}</h3><p>${esc(t.tagline)}</p><span class="from">${t.price30} грн окремо</span></button>`;
+    }).join("")}</div>
+    <div class="pick-bar"><span id="pickInfo"></span><button class="btn small buy" id="pickBuy"></button></div>
+    <p class="err" id="pickErr" style="text-align:center"></p>
+    ${PLATA}
+  </main>${footerHtml()}`;
+  const upd = () => {
+    app.querySelectorAll("#pick .tcard").forEach(b => {
+      const i = picked.indexOf(b.dataset.slug);
+      b.classList.toggle("on", i >= 0); b.querySelector(".chk").textContent = i >= 0 ? i + 1 : "";
+      b.disabled = i < 0 && picked.length >= 3;
+    });
+    document.getElementById("pickInfo").innerHTML = picked.length < 3
+      ? `Обрано <b>${picked.length}</b> з 3`
+      : `<b>${CONFIG.BUNDLE_PRICE} грн</b> замість ${full(picked)} грн`;
+    const btn = document.getElementById("pickBuy");
+    btn.disabled = picked.length !== 3;
+    btn.textContent = picked.length === 3 ? `Купити 3 за ${CONFIG.BUNDLE_PRICE} грн` : `Оберіть ще ${3 - picked.length}`;
+  };
+  app.querySelectorAll("#pick .tcard").forEach(b => b.addEventListener("click", () => {
+    const sl = b.dataset.slug, i = picked.indexOf(sl);
+    if (i >= 0) picked.splice(i, 1); else if (picked.length < 3) picked.push(sl);
+    upd();
+  }));
+  document.getElementById("pickBuy").addEventListener("click", () => picked.length === 3 && buy(null, 30, null, picked.slice()));
+  upd();
+}
+
+/* =========================================================
    ОПЛАТА
    ========================================================= */
-async function buy(theme, days, gift = null){
-  if (DEMO){ location.hash = theme ? `cal-${theme.slug}-${days}` : "cal-december"; return }
+async function buy(theme, days, gift = null, bundle = null){
+  if (DEMO){ location.hash = bundle ? `cal-${bundle[0]}-30` : theme ? `cal-${theme.slug}-${days}` : "cal-december"; return }
   const btns = document.querySelectorAll(".buy");
   const errs = document.querySelectorAll(".err");
   btns.forEach(b => { b.disabled = true; b.dataset.t = b.textContent; b.textContent = "Готуємо оплату…" });
@@ -836,12 +903,14 @@ async function buy(theme, days, gift = null){
     const body = { fbp: cookie("_fbp"), fbc: cookie("_fbc"), utm: currentUtm() };   // для Conversions API і звіту по джерелах
     if (theme){ body.theme = theme.slug; body.days = days }
     if (theme && gift){ body.gift = true; body.from = gift.from || ""; body.note = gift.note || "" }
+    if (bundle) body.bundle = bundle;
     const r = await fetch(CONFIG.SUPABASE_URL + "/functions/v1/advent?action=create", {
       method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.pageUrl) throw new Error(j.error || "Помилка");
-    const params = theme ? themeParams(theme, days) : PRICE_PARAMS();
+    const params = bundle ? { value: CONFIG.BUNDLE_PRICE, currency: "UAH", content_name: "Набір 3 календарі", content_ids: ["bundle3"], content_type: "product" }
+      : theme ? themeParams(theme, days) : PRICE_PARAMS();
     track("InitiateCheckout", params, "ic_" + j.token);
     store.set("advent_pending", j.token);   // якщо банк не поверне на сайт — підхопимо при наступному відкритті
     if (theme && gift) store.set("advent_gift_" + j.token, "1");   // цей браузер — дарувальник: покажемо листівку, а не «Почати»
@@ -1050,11 +1119,14 @@ function showGift(data){
     });
     return;
   }
+  const fromBundle = !!data.bundle_of;
+  if (fromBundle) rememberCal(token, "⏳ " + (th.title || "Календар"));
   app.innerHTML = `${demoBar()}<header class="wrap top"><a class="logo" href="/?all" style="color:inherit;text-decoration:none">${brand}</a></header>
   <main class="wrap"><div class="center-msg" style="padding-top:40px">
-    <h2>Вам подарунок 🎁</h2>
+    <h2>${fromBundle ? "Наступний календар з вашого набору" : "Вам подарунок 🎁"}</h2>
     ${giftCardHtml(data)}
     <p>Перше віконце відкриється одразу, як натиснете «Почати», а далі щодня о 00:00 за Києвом нове. Почніть, коли буде зручно: дні не минають, поки календар не почато.</p>
+    ${fromBundle ? `<p style="font-size:14px"><a href="/?k=${esc(data.bundle_of)}">← Повернутися до першого календаря</a></p>` : ""}
     <button class="btn" id="gStart">Почати календар</button>
     <p class="err" id="gErr"></p>
   </div></main>`;
@@ -1173,6 +1245,15 @@ const SHARE_TEXT = {
   one: "🔗 Це посилання на ваш календар. Збережіть його собі. Купували в подарунок? Просто надішліть його."
 };
 
+// інші календарі з того самого набору «3 теми»
+function bundleListHtml(){
+  const list = (state && Array.isArray(state.bundle)) ? state.bundle : [];
+  if (!list.length) return "";
+  return `<section class="next"><h2>Ваш набір</h2>
+    <p class="lead">${list.some(b => !b.started) ? "Наступний календар почнеться, коли натиснете «Почати» на його сторінці. Можна одразу, а можна після цього." : "Усі календарі набору вже почато."}</p>
+    <div class="bundle-list">${list.map(b => `<a href="${DEMO ? "#" : "/?k=" + esc(b.token)}"><span style="font-size:24px">${esc(b.emoji)}</span><b>${esc(b.title)}</b><span class="s">${b.started ? "почато" : "ще не почато →"}</span></a>`).join("")}</div>
+  </section>`;
+}
 function renderCalendar(){
   const days = state.days, done = getDone();
   const isTheme = state.kind === "theme";
@@ -1204,6 +1285,7 @@ function renderCalendar(){
     <div class="grid">${cells}</div>
     ${finishHtml(isTheme, th, total, today)}
     ${finishHtml(isTheme, th, total, today) ? "" : nextHtml(isTheme, th, total, today)}
+    ${bundleListHtml()}
     ${showTg ? `<div class="share tg">
       <p>📩 Збережіть календар у Telegram. Посилання не загубиться, а щоранку прийде нагадування про нове віконце.${isTheme && th.audience === "one" ? "" : " Інші учасники можуть зробити те саме."}</p>
       <a class="btn" href="${DEMO ? "#" : "https://t.me/" + CONFIG.BOT_USERNAME + "?start=advent_" + token}" target="_blank" rel="noopener">Зберегти в Telegram</a>
@@ -1308,7 +1390,7 @@ function myToken(){ if (DEMO) return ""; const t = store.get("advent_token"); re
 function route(){
   params = new URLSearchParams(DEMO ? demoQuery() : location.search);
   token = params.get("k");
-  const isRoot = !token && ["t","all","december","home"].every(k => params.get(k) === null);
+  const isRoot = !token && ["t","all","december","home","bundle"].every(k => params.get(k) === null);
   if (!DEMO && isRoot){
     // токен запам'ятовуємо тільки після підтвердженої оплати (див. showCalendar)
     const saved = store.get("advent_token");
@@ -1317,6 +1399,7 @@ function route(){
   clearInterval(timer); closeModal();
   if (token) showCalendar();
   else if (params.get("t") !== null) showTheme(params.get("t"));
+  else if (params.get("bundle") !== null) showBundle(params.get("bundle"));
   else if (params.get("december") !== null) showLanding();
   else showHome(params.get("all") !== null ? "catalog" : null);
 }

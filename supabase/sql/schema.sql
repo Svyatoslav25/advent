@@ -87,6 +87,19 @@ alter table public.advent_access add column if not exists extended_at timestampt
 alter table public.advent_access add column if not exists gift boolean not null default false;
 alter table public.advent_access add column if not exists gift_from text;
 alter table public.advent_access add column if not exists gift_note text;
+-- Набір «3 теми» (2026-12-17): оплачується перший календар (bundle_themes = ще дві теми),
+-- після оплати функція створює два календарі з bundle_of = токен першого. Вони стартують, коли людина натисне «Почати».
+alter table public.advent_access add column if not exists bundle_themes text[];
+alter table public.advent_access add column if not exists bundle_of uuid references public.advent_access(token);
+create index if not exists advent_access_bundle_of on public.advent_access (bundle_of) where bundle_of is not null;
+-- Ціни спецпропозицій (лише з бази): bundle3 = 3 теми по 30 днів
+create table if not exists public.advent_offers (
+  slug text primary key,
+  price_kop int not null,
+  active boolean not null default true
+);
+alter table public.advent_offers enable row level security;
+insert into public.advent_offers (slug, price_kop) values ('bundle3', 39900) on conflict (slug) do nothing;
 
 -- start_date ставиться сам у момент першої оплати (у подарунка — коли отримувач натисне «Почати»)
 create or replace function public.advent_set_start()
@@ -168,7 +181,7 @@ begin
 
   -- Тема: день N відкривається о 00:00 Києва на (N-1)-й день після дня оплати
   select * into th from advent_themes where slug = a.theme;
-  -- Подарунок, який ще не почали: лише назва і листівка, без завдань
+  -- Подарунок або календар із набору, який ще не почали: лише назва і листівка, без завдань
   if a.gift and a.start_date is null then
     return jsonb_build_object(
       'status', 'gift',
@@ -177,7 +190,8 @@ begin
                                   'audience', th.audience, 'category', th.category, 'tagline', th.tagline),
       'length', a.days,
       'from', a.gift_from,
-      'note', a.gift_note
+      'note', a.gift_note,
+      'bundle_of', a.bundle_of
     );
   end if;
   v_start := coalesce(a.start_date, (coalesce(a.paid_at, now()) at time zone 'Europe/Kiev')::date);
@@ -191,6 +205,12 @@ begin
     'length', a.days,
     'extended', a.extended_at is not null,
     'start_date', v_start,
+    -- інші календарі з того самого набору (для першого — його «діти», для дитини — перший і брат)
+    'bundle', (select coalesce(jsonb_agg(jsonb_build_object('token', b.token, 'title', bt.title, 'emoji', bt.emoji,
+                                                           'started', b.start_date is not null) order by b.created_at, b.token), '[]'::jsonb)
+               from advent_access b join advent_themes bt on bt.slug = b.theme
+               where b.paid and b.token <> p_token
+                 and (b.bundle_of = coalesce(a.bundle_of, p_token) or b.token = a.bundle_of)),
     'days', (
       select jsonb_agg(jsonb_build_object(
         'day', x.n,

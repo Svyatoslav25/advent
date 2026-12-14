@@ -182,6 +182,8 @@ footer p+p{margin-top:6px}
 .featured p{color:var(--muted)}
 .cat-block{padding:34px 0 6px}
 .cat-block h2{font-size:clamp(26px,3.4vw,34px);text-align:left;margin-bottom:16px}
+.next{margin:34px 0 10px;padding:26px;border:1px solid rgba(241,196,106,.45);border-radius:var(--r);background:linear-gradient(160deg,rgba(241,196,106,.10),rgba(255,255,255,.02))}
+.next h2{margin:0 0 6px}.next .lead{color:var(--muted);margin:0 0 18px}.next .next-gift{margin:18px 0 0;text-align:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .tcard{display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:var(--r);text-decoration:none;color:inherit;
   background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);transition:transform .15s,border-color .15s}
@@ -362,7 +364,8 @@ function rememberUtm(){
     const src = u.get("utm_source");
     if (!src) return;
     const old = JSON.parse(store.get("advent_utm") || "null");
-    if (old && Date.now() - old.at < UTM_TTL) return;   // перший дотик не перезаписуємо
+    // перший дотик не перезаписуємо; виняток — перехід із самого календаря (крос-продаж), щоб його було видно у звіті
+    if (old && Date.now() - old.at < UTM_TTL && src !== "calendar") return;
     const v = ["utm_source","utm_medium","utm_campaign","utm_content"].map(k => (u.get(k) || "").replace(/[^\w.:=-]/g, "").slice(0, 40)).join("|").replace(/\|+$/, "");
     store.set("advent_utm", JSON.stringify({ v, at: Date.now() }));
   }catch(e){}
@@ -575,10 +578,10 @@ function slideHtml(it, i, all){
   </article>`;
 }
 
-function cardHtml(t){
+function cardHtml(t, q = ""){
   const [c1, c2] = CAT_COLORS[t.category] || CAT_COLORS.pairs;
   const cat = CATALOG.categories.find(c => c.id === t.category);
-  return `<a class="tcard" href="?t=${t.slug}" data-cat="${t.category}" style="--c1:${c1};--c2:${c2}">
+  return `<a class="tcard" href="${DEMO ? "" : "/"}?t=${t.slug}${q}" data-cat="${t.category}" style="--c1:${c1};--c2:${c2}">
     <span class="e">${t.emoji}</span>
     <span class="cat">${cat ? esc(cat.title) : ""}</span>
     <h3>${esc(t.title)}</h3><p>${esc(t.tagline)}</p>
@@ -987,6 +990,29 @@ async function reportPurchase(token, isBuyer){
   if (isBuyer){ track("Purchase", local || PRICE_PARAMS(), token); store.set("advent_px_" + token, "1") }
 }
 
+// «Що далі?»: показуємо в останні 2 дні календаря. Без знижок — звичайні ціни з каталогу.
+const NEXT_FOR_DECEMBER = ["blyzhche", "kryndzh", "posud"];
+function nextHtml(isTheme, th, total, today){
+  if (DEMO ? false : today < total - 1) return "";
+  let picks = [];
+  if (isTheme){
+    picks = CATALOG.themes.filter(t => t.slug !== th.slug && t.category === th.category);
+    if (picks.length < 3) picks = picks.concat(CATALOG.themes.filter(t => t.slug !== th.slug && t.category === "pairs" && !picks.includes(t)));
+  } else picks = NEXT_FOR_DECEMBER.map(themeBySlug).filter(Boolean);
+  picks = picks.slice(0, 3);
+  if (!picks.length) return "";
+  const q = "&utm_source=calendar&utm_medium=whats_next&utm_campaign=" + (isTheme ? th.slug : "december");
+  const lead = isTheme
+    ? (today >= total ? "Календар пройдено. Щоб не губити звичку, оберіть наступний: новий старт — у день оплати." : "Завтра останнє віконце. Щоб не губити звичку, оберіть наступний календар: старт — у день оплати.")
+    : "31 грудня адвент закінчиться, а традиція може тривати. Наступний календар на 14 або 30 днів стартує в день оплати.";
+  return `<section class="next">
+      <h2>Що далі?</h2>
+      <p class="lead">${lead}</p>
+      <div class="cards">${picks.map(t => cardHtml(t, q)).join("")}</div>
+      <p class="next-gift">🎁 Сподобалось? Подаруйте календар друзям, мамі чи молодятам — <a href="${DEMO ? "" : "/"}?all${q}">усі 23 теми</a>.</p>
+    </section>`;
+}
+
 const SHARE_TEXT = {
   pair: "🔗 Це посилання на ваш спільний календар. Надішліть його тому, з ким проходите, і збережіть собі.",
   group: "🔗 Це посилання на ваш спільний календар. Киньте його в спільний чат, щоб кожен відкривав у себе.",
@@ -1022,6 +1048,7 @@ function renderCalendar(){
     </div>
     <div class="countdown" id="cd"></div>
     <div class="grid">${cells}</div>
+    ${nextHtml(isTheme, th, total, today)}
     ${showTg ? `<div class="share tg">
       <p>📩 Збережіть календар у Telegram. Посилання не загубиться, а щоранку прийде нагадування про нове віконце.${isTheme && th.audience === "one" ? "" : " Інші учасники можуть зробити те саме."}</p>
       <a class="btn" href="${DEMO ? "#" : "https://t.me/" + CONFIG.BOT_USERNAME + "?start=advent_" + token}" target="_blank" rel="noopener">Зберегти в Telegram</a>

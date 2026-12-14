@@ -145,6 +145,20 @@ footer p+p{margin-top:6px}
 .share .row{display:flex;gap:8px}
 .share input{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);border-radius:999px;color:var(--ink);padding:11px 16px;font:500 14px Manrope,sans-serif}
 .center-msg{text-align:center;padding:90px 20px;max-width:560px;margin:0 auto}
+.gift-opt{max-width:440px;margin:0 0 16px;padding:14px 16px;border-radius:16px;border:1.5px dashed rgba(241,196,106,.45);background:rgba(241,196,106,.06)}
+.gift-opt label.sw{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:700}
+.gift-opt label.sw input{width:20px;height:20px;margin-top:2px;accent-color:var(--gold);flex:none}
+.gift-opt label.sw small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.gift-opt .gf{display:none;margin-top:12px;gap:8px;flex-direction:column}
+.gift-opt.on .gf{display:flex}
+.gift-opt input[type=text],.gift-opt textarea{width:100%;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);border-radius:12px;color:var(--ink);padding:10px 14px;font:500 15px Manrope,sans-serif;resize:vertical}
+.postcard{margin:0 auto 26px;max-width:440px;padding:28px 24px;border-radius:22px;text-align:center;background:linear-gradient(160deg,rgba(241,196,106,.16),rgba(255,255,255,.04));border:1px solid rgba(241,196,106,.4);box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.postcard .e{font-size:54px;line-height:1}
+.postcard h3{font-size:26px;margin:12px 0 6px}
+.postcard .k{color:var(--muted);font-size:14px}
+.postcard .msg{font-size:17px;margin:16px 0 4px;font-style:italic}
+.postcard .from{color:var(--gold);font-weight:700;font-size:15px}
+.gift-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:16px}
 .center-msg h2{font-size:34px;margin-bottom:12px}
 .center-msg p{color:var(--muted);margin-bottom:24px}
 .spinner{width:44px;height:44px;border-radius:50%;border:4px solid rgba(241,196,106,.2);border-top-color:var(--gold);margin:0 auto 24px;animation:spin 1s linear infinite}
@@ -702,11 +716,11 @@ function initCarousel(n){
 
 function themeFaq(){
   return `
-    <details><summary>Коли відкриваються завдання?</summary><p>Перше завдання відкривається одразу після оплати. Кожне наступне — щоночі о 00:00 за київським часом. Наперед підглянути не вийде 🙂</p></details>
+    <details><summary>Коли відкриваються завдання?</summary><p>Перше завдання відкривається одразу після оплати (у подарунка — коли отримувач натисне «Почати»). Кожне наступне — щоночі о 00:00 за київським часом. Наперед підглянути не вийде 🙂</p></details>
     <details><summary>Пропустили день. Що тепер?</summary><p>Нічого страшного: відкриті завдання нікуди не зникають. Можна виконати пропущене пізніше або два за вечір.</p></details>
     <details><summary>Чим відрізняються 14 і 30 днів?</summary><p>30 днів — повна версія з усіма завданнями. 14 днів — найкращі 14 завдань тієї ж теми, теж зі стартом і фіналом.</p></details>
     <details><summary>Як поділитися?</summary><p>Після оплати ви побачите посилання. Надішліть його тим, з ким проходите календар: партнеру, мамі, у чат друзів чи команди. Календар у вас буде спільний.</p></details>
-    <details><summary>Можна подарувати?</summary><p>Так. Оплатіть і надішліть посилання тому, кому даруєте. Відлік днів почнеться з дня оплати, тож краще купувати в день, коли хочете вручити подарунок.</p></details>
+    <details><summary>Можна подарувати?</summary><p>Так. Перед оплатою позначте «🎁 Це подарунок» і, якщо хочете, допишіть підпис і побажання. Після оплати отримаєте листівку з посиланням. Календар почнеться не в день оплати, а коли отримувач відкриє посилання і натисне «Почати».</p></details>
     <details><summary>Що як я загублю посилання?</summary><p>На цьому пристрої календар запам'ятається автоматично. Якщо ні, напишіть нам у Telegram <a href="https://t.me/${esc(CONFIG.SUPPORT_TG)}?start=advent">@${esc(CONFIG.SUPPORT_TG)}</a> або на ${esc(CONFIG.SUPPORT_EMAIL)} і вкажіть дату та суму оплати.</p></details>
     <details><summary>Чи можна повернути кошти?</summary><p>Так, протягом 14 днів з моменту оплати. Напишіть у підтримку і вкажіть дату та суму оплати. Деталі в <a href="${CONFIG.OFFER_URL}#refund">публічній оферті</a>.</p></details>`;
 }
@@ -743,9 +757,16 @@ function showTheme(slug){
           <button class="plan" data-days="14" role="radio"><b>14 днів</b><span>${t.price14} грн</span><small>найкращі завдання</small></button>
           <button class="plan" data-days="30" role="radio"><i class="tag">ПОВНИЙ</i><b>30 днів</b><span>${t.price30} грн</span><small>усі 30 завдань</small></button>
         </div>
+        <div class="gift-opt" id="giftOpt">
+          <label class="sw"><input type="checkbox" id="giftChk"><span>🎁 Це подарунок<small>Календар почнеться не зараз, а коли отримувач відкриє посилання і натисне «Почати»</small></span></label>
+          <div class="gf">
+            <input type="text" id="giftFrom" maxlength="40" placeholder="Від кого (необов'язково), напр. «Від Олі»">
+            <textarea id="giftNote" maxlength="200" rows="2" placeholder="Побажання (необов'язково)"></textarea>
+          </div>
+        </div>
         <button class="btn buy" id="buyBtn"></button>
         ${PLATA}
-        <p class="note">Перше завдання одразу після оплати · без реєстрації</p>
+        <p class="note" id="buyNote">Перше завдання одразу після оплати · без реєстрації</p>
         <p class="err" id="err1"></p>
       </div>
       <div>
@@ -782,21 +803,30 @@ function showTheme(slug){
   </main>
   ${footerHtml()}`;
 
+  const giftChk = document.getElementById("giftChk");
   const setDays = d => {
     chosenDays = d;
     app.querySelectorAll(".plan").forEach(b => { const on = +b.dataset.days === d; b.classList.toggle("on", on); b.setAttribute("aria-checked", on) });
-    document.getElementById("buyBtn").textContent = `Купити ${d} днів за ${d === 14 ? t.price14 : t.price30} грн`;
+    const g = giftChk.checked;
+    document.getElementById("buyBtn").textContent = `${g ? "Подарувати" : "Купити"} ${d} днів за ${d === 14 ? t.price14 : t.price30} грн`;
+    document.getElementById("giftOpt").classList.toggle("on", g);
+    document.getElementById("buyNote").textContent = g
+      ? "Після оплати отримаєте листівку з посиланням, щоб переслати"
+      : "Перше завдання одразу після оплати · без реєстрації";
   };
   app.querySelectorAll(".plan").forEach(b => b.addEventListener("click", () => setDays(+b.dataset.days)));
+  giftChk.addEventListener("change", () => setDays(chosenDays));
+  if (params.get("gift") !== null) giftChk.checked = true;   // посилання ?t=<тема>&gift — одразу як подарунок
   setDays(30);
-  document.getElementById("buyBtn").addEventListener("click", () => buy(t, chosenDays));
+  document.getElementById("buyBtn").addEventListener("click", () => buy(t, chosenDays, giftChk.checked
+    ? { from: document.getElementById("giftFrom").value.trim(), note: document.getElementById("giftNote").value.trim() } : null));
   track("ViewContent", themeParams(t, 30));
 }
 
 /* =========================================================
    ОПЛАТА
    ========================================================= */
-async function buy(theme, days){
+async function buy(theme, days, gift = null){
   if (DEMO){ location.hash = theme ? `cal-${theme.slug}-${days}` : "cal-december"; return }
   const btns = document.querySelectorAll(".buy");
   const errs = document.querySelectorAll(".err");
@@ -805,6 +835,7 @@ async function buy(theme, days){
   try{
     const body = { fbp: cookie("_fbp"), fbc: cookie("_fbc"), utm: currentUtm() };   // для Conversions API і звіту по джерелах
     if (theme){ body.theme = theme.slug; body.days = days }
+    if (theme && gift){ body.gift = true; body.from = gift.from || ""; body.note = gift.note || "" }
     const r = await fetch(CONFIG.SUPABASE_URL + "/functions/v1/advent?action=create", {
       method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)
     });
@@ -813,6 +844,7 @@ async function buy(theme, days){
     const params = theme ? themeParams(theme, days) : PRICE_PARAMS();
     track("InitiateCheckout", params, "ic_" + j.token);
     store.set("advent_pending", j.token);   // якщо банк не поверне на сайт — підхопимо при наступному відкритті
+    if (theme && gift) store.set("advent_gift_" + j.token, "1");   // цей браузер — дарувальник: покажемо листівку, а не «Почати»
     store.set("advent_px_params_" + j.token, JSON.stringify(params));
     location.href = j.pageUrl;
   }catch(err){
@@ -829,7 +861,7 @@ async function resumePending(){
   try{
     const r = await fetch(CONFIG.SUPABASE_URL + "/functions/v1/advent?action=check&k=" + encodeURIComponent(t));
     const c = await r.json().catch(() => ({}));
-    if (c.paid){ location.replace("/?k=" + t); return }
+    if (c.paid){ location.replace("/?k=" + t + (store.get("advent_gift_" + t) ? "&g=1" : "")); return }
     if (["failure","expired","reversed"].includes(c.status) || r.status === 404) store.set("advent_pending", "");
   }catch(e){}
 }
@@ -951,6 +983,7 @@ async function showCalendar(){
       return;
     }
   }
+  if (data.status === "gift"){ showGift(data); return }
   if (data.status !== "ok"){
     if (store.get("advent_token") === token) store.set("advent_token", "");
     msg("Календар не знайдено", "Посилання недійсне або оплата не пройшла.");
@@ -969,6 +1002,73 @@ async function showCalendar(){
   skew = Date.parse(data.now) - Date.now();
   renderCalendar();
   migrateLocalDone();
+}
+
+/* =========================================================
+   ПОДАРУНОК: дарувальник бачить листівку з посиланням, отримувач — «Почати»
+   ========================================================= */
+function giftCardHtml(data){
+  const th = data.theme || {};
+  return `<div class="postcard">
+    <div class="e">${esc(th.emoji || "🎁")}</div>
+    <h3>${esc(th.title || "")}</h3>
+    <div class="k">Календар на ${data.length} ${plural(data.length, "день", "дні", "днів")}: щодня маленьке завдання</div>
+    ${data.note ? `<p class="msg">«${esc(data.note)}»</p>` : ""}
+    ${data.from ? `<div class="from">${esc(data.from)}</div>` : ""}
+  </div>`;
+}
+function showGift(data){
+  const th = data.theme || {};
+  const isBuyer = params.get("g") !== null || !!store.get("advent_gift_" + token) || store.get("advent_pending") === token;
+  document.title = "🎁 " + (th.title || "Подарунок");
+  if (isBuyer){
+    if (!store.get("advent_px_" + token)) reportPurchase(token, store.get("advent_pending") === token);
+    if (store.get("advent_pending") === token) store.set("advent_pending", "");
+    store.set("advent_gift_" + token, "1");
+    rememberCal(token, "🎁 " + (th.title || "Подарунок"));
+    const url = location.origin + "/?k=" + token;
+    const text = `🎁 Тобі подарунок: календар «${th.title}» на ${data.length} ${plural(data.length, "день", "дні", "днів")}. Щодня маленьке завдання. Він почнеться, коли ти відкриєш посилання 👇`;
+    app.innerHTML = `${demoBar()}<header class="wrap top"><a class="logo" href="/?all" style="color:inherit;text-decoration:none">${brand}</a></header>
+    <main class="wrap"><div class="center-msg" style="padding-top:40px">
+      <h2>Подарунок готовий 🎀</h2>
+      <p>Надішліть посилання тому, кому даруєте. Календар почнеться, коли отримувач відкриє його і натисне «Почати». До того дні не минають.</p>
+      ${giftCardHtml(data)}
+      <div class="gift-actions">
+        <a class="btn small" href="https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Надіслати в Telegram</a>
+        ${navigator.share ? `<button class="btn small ghost" id="gShare">Поділитися…</button>` : ""}
+      </div>
+      <div class="share" style="margin-bottom:16px"><div class="row"><input readonly value="${esc(url)}" id="shareInp"><button class="btn small" id="copyBtn">Копіювати</button></div></div>
+      <p style="font-size:14px">Якщо відкриєте посилання самі, просто не натискайте «Почати»: почати календар можна лише один раз.</p>
+    </div></main>`;
+    const sh = document.getElementById("gShare");
+    if (sh) sh.addEventListener("click", () => navigator.share({ title: th.title, text, url }).catch(() => {}));
+    document.getElementById("copyBtn").addEventListener("click", async e => {
+      const inp = document.getElementById("shareInp");
+      try{ await navigator.clipboard.writeText(text + "\n" + url); e.target.textContent = "Скопійовано ✓" }
+      catch(_){ inp.select(); e.target.textContent = "Виділено, копіюйте" }
+      setTimeout(() => e.target.textContent = "Копіювати", 2000);
+    });
+    return;
+  }
+  app.innerHTML = `${demoBar()}<header class="wrap top"><a class="logo" href="/?all" style="color:inherit;text-decoration:none">${brand}</a></header>
+  <main class="wrap"><div class="center-msg" style="padding-top:40px">
+    <h2>Вам подарунок 🎁</h2>
+    ${giftCardHtml(data)}
+    <p>Перше віконце відкриється одразу, як натиснете «Почати», а далі щодня о 00:00 за Києвом нове. Почніть, коли буде зручно: дні не минають, поки календар не почато.</p>
+    <button class="btn" id="gStart">Почати календар</button>
+    <p class="err" id="gErr"></p>
+  </div></main>`;
+  document.getElementById("gStart").addEventListener("click", async e => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = "Відкриваємо…";
+    try{
+      const d = await rpc("start_advent_gift", { p_token: token });
+      if (!d || d.status !== "ok") throw new Error("start");
+      store.set("advent_token", token);
+      rememberCal(token, d.theme.emoji + " " + d.theme.title);
+      state = d; skew = Date.parse(d.now) - Date.now();
+      renderCalendar(); migrateLocalDone();
+    }catch(_){ b.disabled = false; b.textContent = "Почати календар"; document.getElementById("gErr").textContent = "Не вдалося почати. Перевірте інтернет і спробуйте ще раз." }
+  });
 }
 
 // Purchase для Meta рівно один раз на покупку. Сервер віддає право надіслати подію першому браузеру,

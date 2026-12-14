@@ -143,12 +143,18 @@ alter table public.advent_access add column if not exists px_at timestamptz;
 -- дні 15–30 — це решта завдань теми; день 15+ відкривається не раніше, ніж через (N-15) днів після доплати.
 alter table public.advent_access add column if not exists extends uuid references public.advent_access(token);
 alter table public.advent_access add column if not exists extended_at timestamptz;
+-- «Подарувати» (2026-12-16): подарунок стартує не в день оплати, а коли отримувач натисне «Почати» (start_advent_gift).
+-- gift_from / gift_note — підпис і побажання від дарувальника (необов'язкові, показуються отримувачу).
+alter table public.advent_access add column if not exists gift boolean not null default false;
+alter table public.advent_access add column if not exists gift_from text;
+alter table public.advent_access add column if not exists gift_note text;
 
--- start_date ставиться сам у момент першої оплати
+-- start_date ставиться сам у момент першої оплати (у подарунка — коли отримувач натисне «Почати»)
 create or replace function public.advent_set_start()
 returns trigger language plpgsql as $$
 begin
-  if new.theme is not null and new.paid and not coalesce(old.paid, false) and new.start_date is null then
+  if new.theme is not null and new.paid and not coalesce(old.paid, false) and new.start_date is null
+     and not coalesce(new.gift, false) then
     new.start_date := (coalesce(new.paid_at, now()) at time zone 'Europe/Kiev')::date;
   end if;
   return new;
@@ -223,6 +229,18 @@ begin
 
   -- Тема: день N відкривається о 00:00 Києва на (N-1)-й день після дня оплати
   select * into th from advent_themes where slug = a.theme;
+  -- Подарунок, який ще не почали: лише назва і листівка, без завдань
+  if a.gift and a.start_date is null then
+    return jsonb_build_object(
+      'status', 'gift',
+      'kind', 'theme',
+      'theme', jsonb_build_object('slug', th.slug, 'title', th.title, 'emoji', th.emoji,
+                                  'audience', th.audience, 'category', th.category, 'tagline', th.tagline),
+      'length', a.days,
+      'from', a.gift_from,
+      'note', a.gift_note
+    );
+  end if;
   v_start := coalesce(a.start_date, (coalesce(a.paid_at, now()) at time zone 'Europe/Kiev')::date);
   return jsonb_build_object(
     'status', 'ok',
@@ -285,6 +303,7 @@ begin
     v_at := make_timestamptz(2026, 12, p_day, 0, 0, 0, 'Europe/Kiev');
   else
     if p_day is null or p_day < 1 or p_day > a.days then return jsonb_build_object('ok', false, 'error', 'bad_day'); end if;
+    if a.gift and a.start_date is null then return jsonb_build_object('ok', false, 'error', 'not_started'); end if;
     v_start := coalesce(a.start_date, (coalesce(a.paid_at, now()) at time zone 'Europe/Kiev')::date);
     v_at := ((case when a.extended_at is not null and p_day > 14
                    then greatest(v_start + (p_day - 1), (a.extended_at at time zone 'Europe/Kiev')::date + (p_day - 15))
@@ -305,6 +324,22 @@ end $$;
 revoke all on function public.set_advent_done(uuid, int, boolean) from public;
 grant execute on function public.set_advent_done(uuid, int, boolean) to anon, authenticated;
 
+-- Отримувач подарунка натискає «Почати»: день 1 = сьогодні за Києвом. Повторний виклик нічого не змінює.
+create or replace function public.start_advent_gift(p_token uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update advent_access
+     set start_date = ((now() + coalesce(test_shift, interval '0')) at time zone 'Europe/Kiev')::date
+   where token = p_token and paid and gift and theme is not null and start_date is null;
+  return get_advent(p_token);
+end $$;
+revoke all on function public.start_advent_gift(uuid) from public;
+grant execute on function public.start_advent_gift(uuid) to anon, authenticated;
+
 -- Для бота Лапки: який сьогодні день у календарі (0 = ще не почався, null = уже закінчився/не оплачено).
 create or replace function public.advent_current_day(p_token uuid)
 returns int
@@ -315,6 +350,7 @@ stable
 as $$
   select case
     when not a.paid then null
+    when a.theme is not null and a.gift and a.start_date is null then 0
     when a.theme is null then
       case when (now() at time zone 'Europe/Kiev')::date between date '2026-12-01' and date '2026-12-31'
            then extract(day from now() at time zone 'Europe/Kiev')::int

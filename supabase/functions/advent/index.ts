@@ -4,6 +4,8 @@
 //   POST ?action=create            → створює токен + рахунок mono, повертає { pageUrl, token }
 //                                    тіло: {} = грудневий адвент; { theme: "<slug>", days: 14|30 } = тема зі стартом у день оплати
 //                                    + { gift: true, from?, note? } = подарунок: стартує, коли отримувач натисне «Почати»
+//                                    { bundle: ["<slug>", "<slug>", "<slug>"] } = набір із 3 тем по 30 днів (ціна — advent_offers.bundle3);
+//                                    перша стартує в день оплати, дві інші — коли натиснуть «Почати»
 //   GET  ?action=check&k=<token>   → перепитує статус оплати в mono (підстраховка після редіректу)
 //   POST ?action=webhook           → вебхук mono
 //   POST ?action=finish            → тіло { k: <токен календаря на 14 днів> }: доплата за дні 15–30 → { pageUrl, token }
@@ -74,6 +76,15 @@ async function salesTotals(): Promise<{ count: number; uah: number } | null> {
   }
 }
 
+const contentId = (row: Record<string, any>) =>
+  row.bundle_themes?.length ? "bundle3" : row.theme ? `${row.theme}-${row.extends ? "finish" : row.days}` : "advent-2026";
+
+// Назва набору: «Набір із 3 календарів: A, B, C»
+async function bundleName(slugs: string[]): Promise<string> {
+  const ts = await sb(`advent_themes?slug=in.(${slugs.map(encodeURIComponent).join(",")})&select=slug,title`) as { slug: string; title: string }[];
+  return "Набір із 3 календарів: " + slugs.map((x) => ts.find((t) => t.slug === x)?.title ?? x).join(", ");
+}
+
 // Назва товару для рахунку, сповіщення і пікселя (days = null у доплати «завершити календар»)
 async function productName(theme: string | null, days: number | null): Promise<string> {
   if (!theme) return "Адвент-календар для двох";
@@ -87,7 +98,9 @@ async function notifyPurchase(row: Record<string, unknown>, s: Record<string, un
     const token = row.token as string;
     const [total, name] = await Promise.all([
       salesTotals(),
-      productName(row.theme as string | null, row.days as number | null).catch(() => String(row.theme ?? "")),
+      ((row.bundle_themes as string[] | null)?.length
+        ? bundleName([row.theme as string, ...(row.bundle_themes as string[])])
+        : productName(row.theme as string | null, row.days as number | null)).catch(() => String(row.theme ?? "")),
     ]);
     const card = (s.paymentInfo as Record<string, unknown> | undefined)?.maskedPan ?? "";
     const text =
@@ -127,8 +140,8 @@ async function sendCapiPurchase(row: Record<string, unknown>, s: Record<string, 
         custom_data: {
           value: Number(s.amount) / 100,
           currency: "UAH",
-          content_name: row.theme ? `Календар ${row.theme} ${row.days}` : "Адвент для двох",
-          content_ids: [row.theme ? `${row.theme}-${row.extends ? "finish" : row.days}` : "advent-2026"],
+          content_name: (row.bundle_themes as string[] | null)?.length ? "Набір 3 календарі" : row.theme ? `Календар ${row.theme} ${row.days}` : "Адвент для двох",
+          content_ids: [contentId(row)],
           content_type: "product",
         },
       }],
@@ -162,6 +175,13 @@ async function syncInvoice(invoiceId: string) {
         await sb(`advent_access?token=eq.${rows[0].extends}&days=eq.14&extended_at=is.null`, "PATCH",
           { days: 30, extended_at: new Date().toISOString() });
       }
+      // набір: ще два календарі (оплачені, ціна 0, стартують на «Почати»). Сюди потрапляємо рівно один раз (paid=eq.false вище)
+      if (Array.isArray(rows[0].bundle_themes) && rows[0].bundle_themes.length) {
+        await sb("advent_access", "POST", rows[0].bundle_themes.map((t: string) => ({
+          token: crypto.randomUUID(), theme: t, days: 30, price_kop: 0, paid: true, paid_at: new Date().toISOString(),
+          gift: true, bundle_of: rows[0].token, utm: rows[0].utm,
+        })));
+      }
       await Promise.all([notifyPurchase(rows[0], s), sendCapiPurchase(rows[0], s)]);
     }
   }
@@ -178,7 +198,16 @@ async function create(req: Request) {
   // Тема зі стартом у день оплати: ціну і назву беремо тільки з бази, не з браузера
   let theme: string | null = null, days: number | null = null, price = PRICE_KOP, name = "Адвент-календар для двох",
     code = "advent-2026";
-  if (b.theme !== undefined && b.theme !== null && b.theme !== "") {
+  let bundle: string[] | null = null;
+  if (Array.isArray(b.bundle)) {
+    const list = [...new Set(b.bundle.filter((x) => typeof x === "string" && /^[a-z0-9-]{2,40}$/.test(x)) as string[])];
+    if (list.length !== 3 || b.bundle.length !== 3) return json({ error: "bad_product" }, 400);
+    const [offer] = await sb("advent_offers?slug=eq.bundle3&active=eq.true&select=price_kop") ?? [];
+    const ts = await sb(`advent_themes?slug=in.(${list.join(",")})&active=eq.true&select=slug`) as { slug: string }[];
+    if (!offer || ts.length !== 3) return json({ error: "bad_product" }, 400);
+    bundle = list; theme = list[0]; days = 30; price = offer.price_kop;
+    name = await bundleName(list); code = "bundle3";
+  } else if (b.theme !== undefined && b.theme !== null && b.theme !== "") {
     if (typeof b.theme !== "string" || !/^[a-z0-9-]{2,40}$/.test(b.theme) || ![14, 30].includes(Number(b.days))) {
       return json({ error: "bad_product" }, 400);
     }
@@ -191,7 +220,7 @@ async function create(req: Request) {
     code = `${theme}-${days}`;
   }
   // Подарунок (лише теми): старт не в день оплати, а коли отримувач відкриє і натисне «Почати»
-  const gift = !!theme && b.gift === true;
+  const gift = !!theme && !bundle && b.gift === true;
   const text = (v: unknown, n: number) =>
     typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f<>]/g, "").trim().slice(0, n) || null : null;
 
@@ -207,6 +236,7 @@ async function create(req: Request) {
     // джерело покупки: "utm_source|utm_medium|utm_campaign|utm_content" з сайту (лише безпечні символи)
     utm: typeof b.utm === "string" && b.utm ? b.utm.replace(/[^\w.:=|-]/g, "").slice(0, 170) || null : null,
     ...(gift ? { gift: true, gift_from: text(b.from, 40), gift_note: text(b.note, 200) } : {}),
+    ...(bundle ? { bundle_themes: bundle.slice(1) } : {}),
   });
   const inv = await mono("/api/merchant/invoice/create", "POST", {
     amount: price,
@@ -279,7 +309,7 @@ async function px(k: string) {
   if (!UUID_RE.test(k)) return json({ error: "bad_token" }, 400);
   const since = new Date(Date.now() - 48 * 3600e3).toISOString();
   const rows = await sb(
-    `advent_access?token=eq.${k}&paid=eq.true&px_at=is.null&paid_at=gte.${encodeURIComponent(since)}&select=theme,days,price_kop,extends`,
+    `advent_access?token=eq.${k}&paid=eq.true&px_at=is.null&paid_at=gte.${encodeURIComponent(since)}&bundle_of=is.null&select=theme,days,price_kop,extends,bundle_themes`,
     "PATCH",
     { px_at: new Date().toISOString() },
   );
@@ -288,8 +318,8 @@ async function px(k: string) {
   return json({
     fire: true,
     value: (row.price_kop ?? PRICE_KOP) / 100,
-    content_name: await productName(row.theme, row.days).catch(() => "Адвент для двох"),
-    content_id: row.theme ? `${row.theme}-${row.extends ? "finish" : row.days}` : "advent-2026",
+    content_name: row.bundle_themes?.length ? "Набір 3 календарі" : await productName(row.theme, row.days).catch(() => "Адвент для двох"),
+    content_id: contentId(row),
   });
 }
 

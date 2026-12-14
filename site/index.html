@@ -353,6 +353,24 @@ const PRICE_PARAMS = () => ({ value: CONFIG.PRICE, currency: "UAH", content_name
 const themeParams = (t, days) => ({ value: days === 14 ? t.price14 : t.price30, currency: "UAH",
   content_name: t.title + " · " + days + " днів", content_ids: [t.slug + "-" + days], content_type: "product" });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Звідки прийшов покупець: перша мітка utm_* за останні 30 днів (Лапка, ТГ-канали, Meta). Летить у функцію при оплаті.
+const UTM_TTL = 30 * 864e5;
+function rememberUtm(){
+  if (DEMO) return;
+  try{
+    const u = new URLSearchParams(location.search);
+    const src = u.get("utm_source");
+    if (!src) return;
+    const old = JSON.parse(store.get("advent_utm") || "null");
+    if (old && Date.now() - old.at < UTM_TTL) return;   // перший дотик не перезаписуємо
+    const v = ["utm_source","utm_medium","utm_campaign","utm_content"].map(k => (u.get(k) || "").replace(/[^\w.:=-]/g, "").slice(0, 40)).join("|").replace(/\|+$/, "");
+    store.set("advent_utm", JSON.stringify({ v, at: Date.now() }));
+  }catch(e){}
+}
+function currentUtm(){
+  try{ const o = JSON.parse(store.get("advent_utm") || "null"); return o && Date.now() - o.at < UTM_TTL ? o.v : "" }catch(e){ return "" }
+}
+rememberUtm();
 // 00:00 за Києвом у грудні = 22:00 UTC попереднього дня (UTC+2)
 const unlockAt = day => new Date(Date.UTC(CONFIG.YEAR, 11, day, -2));
 const kyivToday = () => { const d = DEMO ? new Date(Date.parse(DEMO.now)) : new Date();
@@ -780,7 +798,7 @@ async function buy(theme, days){
   btns.forEach(b => { b.disabled = true; b.dataset.t = b.textContent; b.textContent = "Готуємо оплату…" });
   errs.forEach(x => x.textContent = "");
   try{
-    const body = { fbp: cookie("_fbp"), fbc: cookie("_fbc") };   // для Conversions API
+    const body = { fbp: cookie("_fbp"), fbc: cookie("_fbc"), utm: currentUtm() };   // для Conversions API і звіту по джерелах
     if (theme){ body.theme = theme.slug; body.days = days }
     const r = await fetch(CONFIG.SUPABASE_URL + "/functions/v1/advent?action=create", {
       method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)
@@ -935,12 +953,8 @@ async function showCalendar(){
   }
   const isTheme = data.kind === "theme";
   if (!DEMO){
-    const isBuyer = store.get("advent_pending") === token;   // саме цей браузер оформлював покупку (партнер не рахується)
-    if (isBuyer && !store.get("advent_px_" + token)){
-      let params = PRICE_PARAMS();
-      try{ params = JSON.parse(store.get("advent_px_params_" + token)) || params }catch(e){}
-      track("Purchase", params, token); store.set("advent_px_" + token, "1");
-    }
+    const isBuyer = store.get("advent_pending") === token;   // саме цей браузер оформлював покупку
+    if (!store.get("advent_px_" + token)) reportPurchase(token, isBuyer);
     store.set("advent_token", token);
     rememberCal(token, isTheme ? data.theme.emoji + " " + data.theme.title : "🎄 Адвент для двох");
     if (isBuyer) store.set("advent_pending", "");
@@ -949,6 +963,28 @@ async function showCalendar(){
   skew = Date.parse(data.now) - Date.now();
   renderCalendar();
   migrateLocalDone();
+}
+
+// Purchase для Meta рівно один раз на покупку. Сервер віддає право надіслати подію першому браузеру,
+// який відкрив оплачений календар протягом 48 год після оплати. Так рахуються і ті, хто платив у застосунку
+// банку й повернувся в іншому браузері. Якщо функція ще стара (немає action=px) — як раніше, лише браузер покупця.
+async function reportPurchase(token, isBuyer){
+  let local = null;
+  try{ local = JSON.parse(store.get("advent_px_params_" + token)) }catch(e){}
+  let claim = null;
+  try{
+    const r = await fetch(CONFIG.SUPABASE_URL + "/functions/v1/advent?action=px&k=" + encodeURIComponent(token), { method: "POST" });
+    if (r.ok) claim = await r.json();
+  }catch(e){}
+  if (claim){
+    if (claim.fire){
+      const p = local || { value: claim.value, currency: "UAH", content_name: claim.content_name, content_ids: [claim.content_id], content_type: "product" };
+      track("Purchase", p, token);
+    }
+    store.set("advent_px_" + token, "1");   // вирішено сервером: більше не питаємо
+    return;
+  }
+  if (isBuyer){ track("Purchase", local || PRICE_PARAMS(), token); store.set("advent_px_" + token, "1") }
 }
 
 const SHARE_TEXT = {

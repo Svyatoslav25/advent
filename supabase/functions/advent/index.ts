@@ -5,6 +5,8 @@
 //                                    тіло: {} = грудневий адвент; { theme: "<slug>", days: 14|30 } = тема зі стартом у день оплати
 //   GET  ?action=check&k=<token>   → перепитує статус оплати в mono (підстраховка після редіректу)
 //   POST ?action=webhook           → вебхук mono
+//   POST ?action=px&k=<token>      → чи має цей браузер надіслати Purchase у Meta (рівно один раз на покупку,
+//                                    лише протягом 48 год після оплати) → { fire, value, content_name, content_id }
 //
 // Секрети: MONO_TOKEN, ADVENT_SITE_URL, META_CAPI_TOKEN (SUPABASE_URL і SUPABASE_SERVICE_ROLE_KEY є автоматично)
 
@@ -191,6 +193,8 @@ async function create(req: Request) {
     client_ua: clip(req.headers.get("user-agent"), 500),
     fbp: clip(b.fbp, 200),
     fbc: clip(b.fbc, 500),
+    // джерело покупки: "utm_source|utm_medium|utm_campaign|utm_content" з сайту (лише безпечні символи)
+    utm: typeof b.utm === "string" && b.utm ? b.utm.replace(/[^\w.:=|-]/g, "").slice(0, 170) || null : null,
   });
   const inv = await mono("/api/merchant/invoice/create", "POST", {
     amount: price,
@@ -219,6 +223,26 @@ async function check(k: string) {
   return json(await syncInvoice(row.invoice_id));
 }
 
+// Перший браузер, що відкрив оплачений календар протягом 48 год, «забирає» Purchase.
+// PATCH з фільтром px_at=is.null спрацьовує лише один раз — дублів не буде, навіть якщо відкрили двоє одночасно.
+async function px(k: string) {
+  if (!UUID_RE.test(k)) return json({ error: "bad_token" }, 400);
+  const since = new Date(Date.now() - 48 * 3600e3).toISOString();
+  const rows = await sb(
+    `advent_access?token=eq.${k}&paid=eq.true&px_at=is.null&paid_at=gte.${encodeURIComponent(since)}&select=theme,days,price_kop`,
+    "PATCH",
+    { px_at: new Date().toISOString() },
+  );
+  const row = Array.isArray(rows) ? rows[0] : null;
+  if (!row) return json({ fire: false });
+  return json({
+    fire: true,
+    value: (row.price_kop ?? PRICE_KOP) / 100,
+    content_name: await productName(row.theme, row.days).catch(() => "Адвент для двох"),
+    content_id: row.theme ? `${row.theme}-${row.days}` : "advent-2026",
+  });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   const url = new URL(req.url);
@@ -226,6 +250,7 @@ Deno.serve(async (req) => {
   try {
     if (action === "create" && req.method === "POST") return await create(req);
     if (action === "check") return await check(url.searchParams.get("k") ?? "");
+    if (action === "px" && req.method === "POST") return await px(url.searchParams.get("k") ?? "");
     if (action === "webhook" && req.method === "POST") {
       try {
         const body = await req.json();

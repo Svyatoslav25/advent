@@ -5,6 +5,7 @@
 //                                    тіло: {} = грудневий адвент; { theme: "<slug>", days: 14|30 } = тема зі стартом у день оплати
 //   GET  ?action=check&k=<token>   → перепитує статус оплати в mono (підстраховка після редіректу)
 //   POST ?action=webhook           → вебхук mono
+//   POST ?action=finish            → тіло { k: <токен календаря на 14 днів> }: доплата за дні 15–30 → { pageUrl, token }
 //   POST ?action=px&k=<token>      → чи має цей браузер надіслати Purchase у Meta (рівно один раз на покупку,
 //                                    лише протягом 48 год після оплати) → { fire, value, content_name, content_id }
 //
@@ -72,11 +73,11 @@ async function salesTotals(): Promise<{ count: number; uah: number } | null> {
   }
 }
 
-// Назва товару для рахунку, сповіщення і пікселя
+// Назва товару для рахунку, сповіщення і пікселя (days = null у доплати «завершити календар»)
 async function productName(theme: string | null, days: number | null): Promise<string> {
   if (!theme) return "Адвент-календар для двох";
   const t = (await sb(`advent_themes?slug=eq.${encodeURIComponent(theme)}&select=title`))?.[0];
-  return `Календар «${t?.title ?? theme}» · ${days} днів`;
+  return days ? `Календар «${t?.title ?? theme}» · ${days} днів` : `Календар «${t?.title ?? theme}» · дні 15–30`;
 }
 
 async function notifyPurchase(row: Record<string, unknown>, s: Record<string, unknown>) {
@@ -126,7 +127,7 @@ async function sendCapiPurchase(row: Record<string, unknown>, s: Record<string, 
           value: Number(s.amount) / 100,
           currency: "UAH",
           content_name: row.theme ? `Календар ${row.theme} ${row.days}` : "Адвент для двох",
-          content_ids: [row.theme ? `${row.theme}-${row.days}` : "advent-2026"],
+          content_ids: [row.theme ? `${row.theme}-${row.extends ? "finish" : row.days}` : "advent-2026"],
           content_type: "product",
         },
       }],
@@ -155,6 +156,11 @@ async function syncInvoice(invoiceId: string) {
       { paid: true, paid_at: new Date().toISOString() },
     );
     if (Array.isArray(rows) && rows.length) {
+      // доплата «завершити календар»: календар на 14 днів стає 30-денним (лише один раз)
+      if (rows[0].extends) {
+        await sb(`advent_access?token=eq.${rows[0].extends}&days=eq.14&extended_at=is.null`, "PATCH",
+          { days: 30, extended_at: new Date().toISOString() });
+      }
       await Promise.all([notifyPurchase(rows[0], s), sendCapiPurchase(rows[0], s)]);
     }
   }
@@ -213,6 +219,43 @@ async function create(req: Request) {
   return json({ pageUrl: inv.pageUrl, token });
 }
 
+// «Завершити календар»: окреме замовлення (свій токен = reference у mono) з extends = токен календаря.
+// Ціна — advent_themes.finish_kop, лише з бази. Після оплати mono повертає на сам календар.
+async function finish(req: Request) {
+  const b = await req.json().catch(() => ({})) as Record<string, unknown>;
+  const k = typeof b.k === "string" ? b.k : "";
+  if (!UUID_RE.test(k)) return json({ error: "bad_token" }, 400);
+  const a = (await sb(`advent_access?token=eq.${k}&select=paid,theme,days,extended_at,extends`))?.[0];
+  if (!a || !a.paid || !a.theme || a.days !== 14 || a.extended_at || a.extends) return json({ error: "not_allowed" }, 400);
+  const t = (await sb(`advent_themes?slug=eq.${encodeURIComponent(a.theme)}&select=title,finish_kop`))?.[0];
+  if (!t?.finish_kop) return json({ error: "not_allowed" }, 400);
+  const token = crypto.randomUUID();
+  const clip = (v: unknown, n: number) => (typeof v === "string" && v ? v.slice(0, n) : null);
+  const ip = (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? "").trim();
+  const name = `Календар «${t.title}» · дні 15–30`;
+  await sb("advent_access", "POST", {
+    token, theme: a.theme, days: null, price_kop: t.finish_kop, extends: k,
+    client_ip: ip || null, client_ua: clip(req.headers.get("user-agent"), 500),
+    fbp: clip(b.fbp, 200), fbc: clip(b.fbc, 500),
+    utm: typeof b.utm === "string" && b.utm ? b.utm.replace(/[^\w.:=|-]/g, "").slice(0, 170) || null : null,
+  });
+  const inv = await mono("/api/merchant/invoice/create", "POST", {
+    amount: t.finish_kop,
+    ccy: 980,
+    merchantPaymInfo: {
+      reference: token,
+      destination: name,
+      basketOrder: [{ name, qty: 1, sum: t.finish_kop, code: `${a.theme}-finish`, unit: "шт." }],
+    },
+    redirectUrl: `${SITE}/?k=${k}&fin=${token}`,
+    webHookUrl: `${FN_URL}?action=webhook`,
+    validity: 3600,
+    paymentType: "debit",
+  });
+  await sb(`advent_access?token=eq.${token}`, "PATCH", { invoice_id: inv.invoiceId });
+  return json({ pageUrl: inv.pageUrl, token, price: t.finish_kop / 100 });
+}
+
 async function check(k: string) {
   if (!UUID_RE.test(k)) return json({ error: "bad_token" }, 400);
   const rows = await sb(`advent_access?token=eq.${k}&select=invoice_id,paid`);
@@ -229,7 +272,7 @@ async function px(k: string) {
   if (!UUID_RE.test(k)) return json({ error: "bad_token" }, 400);
   const since = new Date(Date.now() - 48 * 3600e3).toISOString();
   const rows = await sb(
-    `advent_access?token=eq.${k}&paid=eq.true&px_at=is.null&paid_at=gte.${encodeURIComponent(since)}&select=theme,days,price_kop`,
+    `advent_access?token=eq.${k}&paid=eq.true&px_at=is.null&paid_at=gte.${encodeURIComponent(since)}&select=theme,days,price_kop,extends`,
     "PATCH",
     { px_at: new Date().toISOString() },
   );
@@ -239,7 +282,7 @@ async function px(k: string) {
     fire: true,
     value: (row.price_kop ?? PRICE_KOP) / 100,
     content_name: await productName(row.theme, row.days).catch(() => "Адвент для двох"),
-    content_id: row.theme ? `${row.theme}-${row.days}` : "advent-2026",
+    content_id: row.theme ? `${row.theme}-${row.extends ? "finish" : row.days}` : "advent-2026",
   });
 }
 
@@ -249,6 +292,7 @@ Deno.serve(async (req) => {
   const action = url.searchParams.get("action");
   try {
     if (action === "create" && req.method === "POST") return await create(req);
+    if (action === "finish" && req.method === "POST") return await finish(req);
     if (action === "check") return await check(url.searchParams.get("k") ?? "");
     if (action === "px" && req.method === "POST") return await px(url.searchParams.get("k") ?? "");
     if (action === "webhook" && req.method === "POST") {

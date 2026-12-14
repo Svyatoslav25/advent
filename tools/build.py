@@ -113,6 +113,7 @@ create table if not exists public.advent_themes (
   sort int not null default 0,
   price14_kop int not null default 12900,
   price30_kop int not null default 17900,
+  finish_kop int not null default 4900,  -- «завершити календар»: дні 15–30 для тих, хто купив 14 днів
   active boolean not null default true   -- false = прибрати з продажу (куплені календарі працюють далі)
 );
 
@@ -133,6 +134,15 @@ alter table public.advent_access add column if not exists theme text references 
 alter table public.advent_access add column if not exists days int check (days in (14, 30));
 alter table public.advent_access add column if not exists price_kop int;   -- сума рахунку; null = грудневий (12900)
 alter table public.advent_access add column if not exists start_date date;  -- день 1 = день оплати за Києвом
+alter table public.advent_themes add column if not exists finish_kop int not null default 4900;
+-- Джерело покупки і позначка «Purchase у Meta вже надіслано» (2026-12-15)
+alter table public.advent_access add column if not exists utm text;
+alter table public.advent_access add column if not exists px_at timestamptz;
+-- «Завершити календар» (2026-12-15): замовлення-доплата посилається на календар (extends),
+-- а сам календар після оплати отримує days = 30 і extended_at. Дні 1–14 лишаються як були,
+-- дні 15–30 — це решта завдань теми; день 15+ відкривається не раніше, ніж через (N-15) днів після доплати.
+alter table public.advent_access add column if not exists extends uuid references public.advent_access(token);
+alter table public.advent_access add column if not exists extended_at timestamptz;
 
 -- start_date ставиться сам у момент першої оплати
 create or replace function public.advent_set_start()
@@ -179,6 +189,12 @@ begin
   select * into a from advent_access where token = p_token;
   if not found then return jsonb_build_object('status', 'invalid'); end if;
   if not a.paid then return jsonb_build_object('status', 'pending'); end if;
+  -- посилання на доплату «завершити календар» відкриває сам календар
+  if a.extends is not null then
+    p_token := a.extends;
+    select * into a from advent_access where token = p_token;
+    if not found or not a.paid then return jsonb_build_object('status', 'invalid'); end if;
+  end if;
   v_now := now() + coalesce(a.test_shift, interval '0');
 
   -- Грудневий адвент
@@ -216,6 +232,7 @@ begin
     'theme', jsonb_build_object('slug', th.slug, 'title', th.title, 'emoji', th.emoji,
                                 'audience', th.audience, 'category', th.category),
     'length', a.days,
+    'extended', a.extended_at is not null,
     'start_date', v_start,
     'days', (
       select jsonb_agg(jsonb_build_object(
@@ -229,9 +246,12 @@ begin
         'link_label', case when x.at <= v_now then x.link_label end
       ) order by x.n)
       from (
-        select s.*, ((v_start + (s.n - 1))::timestamp at time zone 'Europe/Kiev') as at
+        select s.*, ((case when a.extended_at is not null and s.n > 14
+                             then greatest(v_start + (s.n - 1), (a.extended_at at time zone 'Europe/Kiev')::date + (s.n - 15))
+                             else v_start + (s.n - 1) end)::timestamp at time zone 'Europe/Kiev') as at
         from (
-          select t.*, row_number() over (order by t.day)::int as n
+          select t.*, row_number() over (order by
+                   case when a.extended_at is not null and not t.short then 1 else 0 end, t.day)::int as n
           from advent_theme_tasks t
           where t.theme = a.theme and (a.days = 30 or t.short)
         ) s
@@ -266,7 +286,9 @@ begin
   else
     if p_day is null or p_day < 1 or p_day > a.days then return jsonb_build_object('ok', false, 'error', 'bad_day'); end if;
     v_start := coalesce(a.start_date, (coalesce(a.paid_at, now()) at time zone 'Europe/Kiev')::date);
-    v_at := ((v_start + (p_day - 1))::timestamp at time zone 'Europe/Kiev');
+    v_at := ((case when a.extended_at is not null and p_day > 14
+                   then greatest(v_start + (p_day - 1), (a.extended_at at time zone 'Europe/Kiev')::date + (p_day - 15))
+                   else v_start + (p_day - 1) end)::timestamp at time zone 'Europe/Kiev');
   end if;
   if v_at > v_now then return jsonb_build_object('ok', false, 'error', 'day_locked'); end if;
 
@@ -298,7 +320,11 @@ as $$
            then extract(day from now() at time zone 'Europe/Kiev')::int
            when (now() at time zone 'Europe/Kiev')::date < date '2026-12-01' then 0 end
     else
-      case when d.n between 1 and a.days then d.n end
+      case when d.n between 1 and a.days then
+        case when a.extended_at is not null and d.n > 14
+             then greatest(14, least(d.n, (now() at time zone 'Europe/Kiev')::date - (a.extended_at at time zone 'Europe/Kiev')::date + 15))
+             else d.n end
+      end
   end
   from advent_access a
   cross join lateral (

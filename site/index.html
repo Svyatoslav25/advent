@@ -183,6 +183,7 @@ footer p+p{margin-top:6px}
 .cat-block{padding:34px 0 6px}
 .cat-block h2{font-size:clamp(26px,3.4vw,34px);text-align:left;margin-bottom:16px}
 .next{margin:34px 0 10px;padding:26px;border:1px solid rgba(241,196,106,.45);border-radius:var(--r);background:linear-gradient(160deg,rgba(241,196,106,.10),rgba(255,255,255,.02))}
+.fin-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.fin-note{color:var(--muted);font-size:14px}
 .next h2{margin:0 0 6px}.next .lead{color:var(--muted);margin:0 0 18px}.next .next-gift{margin:18px 0 0;text-align:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .tcard{display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:var(--r);text-decoration:none;color:inherit;
@@ -319,6 +320,7 @@ const CONFIG = {
   SUPABASE_URL: "https://kkkdftfclzvowpyrwkqd.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_6_xiMaQo3i0r0Z3l6zJH_A_t-CTK_S_",
   PRICE: 129,                               // грудневий адвент
+  FINISH_PRICE: 49,                         // «завершити календар» (дні 15–30); справжня ціна — advent_themes.finish_kop
   YEAR: 2026,
   DECEMBER_SALE_UNTIL: "2026-12-31",        // після цієї дати грудневий адвент зникає з каталогу і каруселі
   // Теми у великому вікні на головній (по черзі). Грудневий адвент додається першим, поки йде продаж. Разом до 4.
@@ -918,6 +920,7 @@ async function showCalendar(){
     return;
   }
   msg("Відкриваємо календар…", "", `<div class="spinner"></div>`);
+  if (!DEMO) await confirmFinish();
   let data;
   try{ data = await fetchAdvent() }catch(e){
     msg("Не вдалося завантажити", "Перевірте інтернет і оновіть сторінку.");
@@ -990,6 +993,57 @@ async function reportPurchase(token, isBuyer){
   if (isBuyer){ track("Purchase", local || PRICE_PARAMS(), token); store.set("advent_px_" + token, "1") }
 }
 
+// «Завершити календар»: хто купив тему на 14 днів, може доплатити за решту 16 завдань (дні 15–30).
+async function finishBuy(btn){
+  const err = document.getElementById("finErr");
+  btn.disabled = true; const t0 = btn.textContent; btn.textContent = "Готуємо оплату…"; if (err) err.textContent = "";
+  try{
+    const r = await fetch(CONFIG.SUPABASE_URL + "/functions/v1/advent?action=finish", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ k: token, fbp: cookie("_fbp"), fbc: cookie("_fbc"), utm: currentUtm() })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.pageUrl) throw new Error(j.error || "Помилка");
+    const th = state.theme || {};
+    const params = { value: j.price || CONFIG.FINISH_PRICE, currency: "UAH", content_name: (th.title || "") + " · дні 15–30", content_ids: [th.slug + "-finish"], content_type: "product" };
+    track("InitiateCheckout", params, "ic_" + j.token);
+    store.set("advent_fin_" + token, j.token);
+    store.set("advent_px_params_" + j.token, JSON.stringify(params));
+    location.href = j.pageUrl;
+  }catch(e){
+    if (err) err.textContent = "Не вдалося створити оплату. Спробуйте ще раз за хвилину.";
+    btn.disabled = false; btn.textContent = t0;
+  }
+}
+// Повернулися з оплати доплати (?fin=…) або відкрили календар пізніше: перепитуємо mono, щоб дні 15–30 з'явились одразу.
+async function confirmFinish(){
+  const fin = params.get("fin") || store.get("advent_fin_" + token);
+  if (!fin || !UUID_RE.test(fin)) return;
+  const isBuyer = store.get("advent_fin_" + token) === fin;
+  for (let i = 0; i < 8; i++){
+    let c = {};
+    try{ c = await (await fetch(CONFIG.SUPABASE_URL + "/functions/v1/advent?action=check&k=" + encodeURIComponent(fin))).json() }catch(e){}
+    if (c.paid){
+      if (!store.get("advent_px_" + fin)) await reportPurchase(fin, isBuyer);
+      store.set("advent_fin_" + token, "");
+      break;
+    }
+    if (["failure","expired","reversed"].includes(c.status) || c.error){ store.set("advent_fin_" + token, ""); break }
+    if (c.status === "created" && !params.get("fin")) break;   // сторінку оплати відкривали, але не платили
+    await sleep(2500);
+  }
+  if (params.get("fin")) history.replaceState(null, "", "?k=" + token);
+}
+function finishHtml(isTheme, th, total, today){
+  if (!isTheme || total !== 14 || state.extended || today < total - 1) return "";
+  return `<section class="next finish">
+      <h2>Ще 16 днів «${esc(th.title)}»</h2>
+      <p class="lead">У цьому календарі 30 завдань, а ви відкрили 14. Решта 16 — нові, яких ви ще не бачили: по одному на день, одразу після 14-го. Дні 1–14 лишаються як є.</p>
+      <div class="fin-row"><button class="btn" id="finBtn">Відкрити ще 16 днів за ${CONFIG.FINISH_PRICE} грн</button><span class="fin-note">≈ ${Math.round(CONFIG.FINISH_PRICE / 16)} грн на день — удвічі дешевше, ніж у звичайному календарі</span></div>
+      <p class="err" id="finErr"></p>
+    </section>`;
+}
+
 // «Що далі?»: показуємо в останні 2 дні календаря. Без знижок — звичайні ціни з каталогу.
 const NEXT_FOR_DECEMBER = ["blyzhche", "kryndzh", "posud"];
 function nextHtml(isTheme, th, total, today){
@@ -1048,7 +1102,8 @@ function renderCalendar(){
     </div>
     <div class="countdown" id="cd"></div>
     <div class="grid">${cells}</div>
-    ${nextHtml(isTheme, th, total, today)}
+    ${finishHtml(isTheme, th, total, today)}
+    ${finishHtml(isTheme, th, total, today) ? "" : nextHtml(isTheme, th, total, today)}
     ${showTg ? `<div class="share tg">
       <p>📩 Збережіть календар у Telegram. Посилання не загубиться, а щоранку прийде нагадування про нове віконце.${isTheme && th.audience === "one" ? "" : " Інші учасники можуть зробити те саме."}</p>
       <a class="btn" href="${DEMO ? "#" : "https://t.me/" + CONFIG.BOT_USERNAME + "?start=advent_" + token}" target="_blank" rel="noopener">Зберегти в Telegram</a>
@@ -1062,6 +1117,8 @@ function renderCalendar(){
   <footer class="wrap"><p>Від творців <a href="${CONFIG.LAPKA_URL}">Лапки в лапку</a> 🐾 · <a href="https://t.me/${esc(CONFIG.SUPPORT_TG)}?start=advent">Підтримка</a> · <a href="/about.html">Контакти</a> · <a href="${CONFIG.OFFER_URL}">Оферта</a></p></footer>`;
 
   app.querySelectorAll(".door.open").forEach(b => b.addEventListener("click", () => openDay(+b.dataset.day)));
+  const finBtn = document.getElementById("finBtn");
+  if (finBtn) finBtn.addEventListener("click", () => DEMO ? null : finishBuy(finBtn));
   document.getElementById("copyBtn").addEventListener("click", async e => {
     const inp = document.getElementById("shareInp");
     try{ await navigator.clipboard.writeText(inp.value); e.target.textContent = "Скопійовано ✓" }

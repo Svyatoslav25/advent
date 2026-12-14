@@ -3,6 +3,7 @@
 //
 //   POST ?action=create            → створює токен + рахунок mono, повертає { pageUrl, token }
 //                                    тіло: {} = грудневий адвент; { theme: "<slug>", days: 14|30 } = тема зі стартом у день оплати
+//                                    + { gift: true, from?, note? } = подарунок: стартує, коли отримувач натисне «Почати»
 //   GET  ?action=check&k=<token>   → перепитує статус оплати в mono (підстраховка після редіректу)
 //   POST ?action=webhook           → вебхук mono
 //   POST ?action=finish            → тіло { k: <токен календаря на 14 днів> }: доплата за дні 15–30 → { pageUrl, token }
@@ -91,7 +92,7 @@ async function notifyPurchase(row: Record<string, unknown>, s: Record<string, un
     const card = (s.paymentInfo as Record<string, unknown> | undefined)?.maskedPan ?? "";
     const text =
       `${row.theme ? "🎁" : "🎄"} <b>Нова покупка!</b> +${(Number(s.amount) / 100).toFixed(0)} грн\n` +
-      `${name}\n` +
+      `${name}${row.gift ? " · у подарунок 🎀" : ""}\n` +
       (card ? `💳 ${card}\n` : "") +
       (total ? `📊 Усього продажів: <b>${total.count}</b> (${total.uah} грн)\n` : "") +
       `🔗 <code>${SITE}/?k=${token}</code>`;
@@ -189,6 +190,10 @@ async function create(req: Request) {
     name = `Календар «${t.title}» · ${days} днів`;
     code = `${theme}-${days}`;
   }
+  // Подарунок (лише теми): старт не в день оплати, а коли отримувач відкриє і натисне «Почати»
+  const gift = !!theme && b.gift === true;
+  const text = (v: unknown, n: number) =>
+    typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f<>]/g, "").trim().slice(0, n) || null : null;
 
   await sb("advent_access", "POST", {
     token,
@@ -201,6 +206,7 @@ async function create(req: Request) {
     fbc: clip(b.fbc, 500),
     // джерело покупки: "utm_source|utm_medium|utm_campaign|utm_content" з сайту (лише безпечні символи)
     utm: typeof b.utm === "string" && b.utm ? b.utm.replace(/[^\w.:=|-]/g, "").slice(0, 170) || null : null,
+    ...(gift ? { gift: true, gift_from: text(b.from, 40), gift_note: text(b.note, 200) } : {}),
   });
   const inv = await mono("/api/merchant/invoice/create", "POST", {
     amount: price,
@@ -210,7 +216,7 @@ async function create(req: Request) {
       destination: name,
       basketOrder: [{ name, qty: 1, sum: price, code, unit: "шт." }],
     },
-    redirectUrl: `${SITE}/?k=${token}`,
+    redirectUrl: `${SITE}/?k=${token}${gift ? "&g=1" : ""}`,
     webHookUrl: `${FN_URL}?action=webhook`,
     validity: 3600,
     paymentType: "debit",
@@ -225,8 +231,9 @@ async function finish(req: Request) {
   const b = await req.json().catch(() => ({})) as Record<string, unknown>;
   const k = typeof b.k === "string" ? b.k : "";
   if (!UUID_RE.test(k)) return json({ error: "bad_token" }, 400);
-  const a = (await sb(`advent_access?token=eq.${k}&select=paid,theme,days,extended_at,extends`))?.[0];
+  const a = (await sb(`advent_access?token=eq.${k}&select=paid,theme,days,extended_at,extends,gift,start_date`))?.[0];
   if (!a || !a.paid || !a.theme || a.days !== 14 || a.extended_at || a.extends) return json({ error: "not_allowed" }, 400);
+  if (a.gift && !a.start_date) return json({ error: "not_allowed" }, 400); // подарунок ще не почали
   const t = (await sb(`advent_themes?slug=eq.${encodeURIComponent(a.theme)}&select=title,finish_kop`))?.[0];
   if (!t?.finish_kop) return json({ error: "not_allowed" }, 400);
   const token = crypto.randomUUID();

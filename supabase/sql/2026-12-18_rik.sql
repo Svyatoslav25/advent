@@ -15,9 +15,11 @@ create table if not exists public.rik_gifts (
   fbp         text,
   fbc         text,
   utm         jsonb,
+  tg_id       bigint,                                           -- якщо автор увійшов через Telegram (бот Лапки)
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
+alter table public.rik_gifts add column if not exists tg_id bigint;
 create index if not exists rik_gifts_paid_idx on public.rik_gifts (paid, paid_at);
 
 -- Доступ лише через функцію rik (service_role). Браузер напряму таблицю не бачить.

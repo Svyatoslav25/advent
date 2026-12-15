@@ -9,8 +9,11 @@
 //   GET  ?action=check&e=<edit_key>      → перепитує статус оплати в mono
 //   GET  ?action=view&g=<view_key>       → гра для отримувача (лише оплачені; лист — лише після unlockAt)
 //   POST ?action=webhook                 → вебхук mono (статусу не довіряємо, перепитуємо)
+//   POST ?action=tg                      → { e?, auth: дані Telegram Login Widget } → { names, pets } з «Лапки в лапку»
+//                                          (лише читання таблиць Лапки, контракт: lapka/docs/contracts/RIK_FROM_LAPKA.md)
 //
-// Секрети: MONO_TOKEN, ADVENT_SITE_URL (той самий сайт, що й адвент), RIK_PRICE_KOP (необов'язково, 19900 за замовч.)
+// Секрети: MONO_TOKEN, ADVENT_SITE_URL (той самий сайт, що й адвент), RIK_PRICE_KOP (необов'язково, 19900 за замовч.),
+//          BOT_TOKEN (бот Лапки — ним підписаний вхід через Telegram; у BotFather /setdomain → dliadvokh.com.ua)
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -22,6 +25,8 @@ const BUCKET = "rik";
 const NOTIFY_BOT_TOKEN =
   Deno.env.get("ADVENT_NOTIFY_BOT_TOKEN") ?? Deno.env.get("BOT_TOKEN") ?? Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const NOTIFY_CHAT_IDS = (Deno.env.get("ADVENT_NOTIFY_CHAT_IDS") ?? "243673347").split(",").map((x) => x.trim()).filter(Boolean);
+const LAPKA_BOT_TOKEN = Deno.env.get("BOT_TOKEN") ?? "";
+const PET_TYPES = ["cat","dog","bunny","hamster","fox","panda","capy","giraffe","lion","monkey","snake","llama","pig","seal","rat"];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VIEW_RE = /^[A-Za-z0-9]{10}$/;
 
@@ -119,8 +124,12 @@ function cleanData(v: unknown, id: string) {
     year: year >= 2000 && year <= 2100 ? Math.round(year) : new Date().getFullYear(),
     names: [str(names[0], 24), str(names[1], 24)],
     look: [cleanLook(looks[0], 0), cleanLook(looks[1], 1)],
-    pet: oneOf(d.pet, ["", "cat", "dog"], ""),
-    petName: str(d.petName, 20),
+    pets: (Array.isArray(d.pets) ? d.pets : []).slice(0, 3).map((p: Record<string, unknown>) => ({
+      type: oneOf(p?.type, PET_TYPES, "cat"),
+      c1: color(p?.c1, "#a9afb8"),
+      c2: color(p?.c2, "#7d848e"),
+      name: str(p?.name, 20),
+    })),
     months: Array.from({ length: 12 }, (_, i) => {
       const m = (months[i] && typeof months[i] === "object" ? months[i] : {}) as Record<string, unknown>;
       const ph = (Array.isArray(m.photos) ? m.photos : []).filter(own);
@@ -304,6 +313,46 @@ async function view(g: string) {
   return json({ data: d, files, letter, letterLocked: locked });
 }
 
+/* ---------------- Вхід через Telegram → імена й улюбленці з Лапки ---------------- */
+async function hmacRaw(key: Uint8Array, msg: string) {
+  const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(msg)));
+}
+const toHex = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+async function verifyLogin(a: Record<string, unknown>) {
+  if (!LAPKA_BOT_TOKEN || !a || typeof a.hash !== "string") return null;
+  const dcs = Object.keys(a).filter((k) => k !== "hash" && a[k] !== undefined && a[k] !== null).sort().map((k) => `${k}=${a[k]}`).join("\n");
+  const secret = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(LAPKA_BOT_TOKEN)));
+  if (toHex(await hmacRaw(secret, dcs)) !== a.hash) return null;
+  if (Date.now() / 1000 - Number(a.auth_date) > 86400) return null; // вхід не старший за добу
+  return Number(a.id);
+}
+async function tgLogin(req: Request) {
+  const b = await req.json().catch(() => ({})) as Record<string, unknown>;
+  const uid = await verifyLogin((b.auth ?? {}) as Record<string, unknown>);
+  if (!uid) return json({ error: "bad_login" }, 401);
+  const auth = b.auth as Record<string, unknown>;
+  // простір у Лапці: найсвіжіше членство користувача
+  const mem = (await sb(`members?user_id=eq.${uid}&select=space_id,joined_at&order=joined_at.desc&limit=1`))?.[0];
+  let names: string[] = [str(auth.first_name, 24), ""], pets: unknown[] = [];
+  if (mem) {
+    const [space, mates] = await Promise.all([
+      sb(`spaces?id=eq.${mem.space_id}&select=*`).then((r) => r?.[0] ?? {}),
+      sb(`members?space_id=eq.${mem.space_id}&select=user_id,display_name,users(first_name)&order=joined_at`),
+    ]);
+    const nm = (x: Record<string, any>) => str(x.display_name || x.users?.first_name || "", 24);
+    const me = (mates ?? []).find((x: Record<string, unknown>) => Number(x.user_id) === uid);
+    const other = (mates ?? []).find((x: Record<string, unknown>) => Number(x.user_id) !== uid);
+    names = [me ? nm(me) || names[0] : names[0], other ? nm(other) : ""];
+    const raw = Array.isArray(space.pets) ? space.pets : space.pet ? [{ type: space.pet, color: space.pet_color, name: space.pet_name }] : [];
+    pets = raw.filter((p: Record<string, unknown>) => p && PET_TYPES.includes(String(p.type)))
+      .slice(0, 3).map((p: Record<string, unknown>) => ({ type: p.type, color: str(p.color, 20), name: str(p.name, 20) }));
+  }
+  const e = String(b.e ?? "");
+  if (UUID_RE.test(e)) await sb(`rik_gifts?edit_key=eq.${e}`, "PATCH", { tg_id: uid }).catch(() => {});
+  return json({ found: !!mem, names, pets });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   const url = new URL(req.url);
@@ -315,6 +364,7 @@ Deno.serve(async (req) => {
     if (action === "upload" && req.method === "POST") return await upload(req);
     if (action === "pay" && req.method === "POST") return await pay(req);
     if (action === "check") return await check(url.searchParams.get("e") ?? "");
+    if (action === "tg" && req.method === "POST") return await tgLogin(req);
     if (action === "view") return await view(url.searchParams.get("g") ?? "");
     if (action === "webhook" && req.method === "POST") {
       try {

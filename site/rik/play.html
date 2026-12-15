@@ -46,7 +46,7 @@ button.chip{cursor:pointer}
 .title{text-align:center;max-width:420px}
 .title .logo{font-size:clamp(18px,6vw,30px);line-height:1.5;color:#ffcc4d;text-shadow:3px 3px 0 #9b2f63;margin-bottom:6px}
 .title .sub{font-size:15px;opacity:.85;margin-bottom:18px}
-.title canvas{width:192px;height:96px;image-rendering:pixelated;margin:0 auto 22px;display:block}
+.title canvas{height:96px;image-rendering:pixelated;margin:0 auto 22px;display:block}
 .title .hint{font-size:13px;opacity:.7;margin-top:16px;line-height:1.5}
 .pz{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#2b1d3a;border:3px solid #2b1d3a;aspect-ratio:4/5;margin-bottom:10px}
 .pz div{background-size:300% 300%;cursor:pointer}
@@ -127,6 +127,7 @@ button.chip{cursor:pointer}
 
 <div class="load px" id="load">ЗАВАНТАЖЕННЯ…</div>
 
+<script src="pets.js"></script>
 <script>
 {
 "use strict";
@@ -147,7 +148,8 @@ function demoPhoto(i, k){
 }
 function demo(){
   return {
-    year: 2026, names: ["Свят", "Катя"], pet: "cat", petName: "Мурчик",
+    year: 2026, names: ["Свят", "Катя"],
+    pets: [{ type: "cat", c1: "#F0A65A", c2: "#D9873A", name: "Мурчик" }, { type: "dog", c1: "#D8B48A", c2: "#A9805A", name: "Бублик" }],
     look: [
       { skin: "#f1c7a0", hair: "#3b2416", style: "short", top: "#3f6fd8", bottom: "#2b2f45", acc: "" },
       { skin: "#f6d3b5", hair: "#c9772f", style: "long", top: "#e2557d", bottom: "skirt", acc: "bow" }
@@ -424,31 +426,11 @@ function person(x, y, look, fr, face, flip){
   if (look.acc === "bow"){ R(x + (face === "up" ? 3 : 5) - (flip ? 3 : 0), y - 1, 3, 2, "#ff5a8a"); }
   if (look.acc === "cap"){ R(x + 1, y - 1, 6, 2, "#d93b3b"); if (face === "down") R(x + 2, y + 1, 6, 1, "#a82a2a"); if (face === "side") R(flip ? x - 1 : x + 5, y + 1, 4, 1, "#a82a2a"); }
 }
-const PETS = {
-  cat: [[".K...K.",".KKKKK.",".KEKEK.","..KNK..",".KKKKK.",".KKKKK.","..K.K.."],[".K...K.",".KKKKK.",".KEKEK.","..KNK..",".KKKKK.",".KKKKK.",".K...K."]],
-  dog: [[".D...D.","DDDDDDD",".DEDED.","..DND..",".DDDDD.",".DDDDD.","..D.D.."],[".D...D.","DDDDDDD",".DEDED.","..DND..",".DDDDD.",".DDDDD.",".D...D."]]
-};
-function pet(x, y, fr){
-  oval(x + 3, y + 7, 3, 1, "rgba(0,0,0,.25)");
-  sprite(PETS[DATA.pet === "dog" ? "dog" : "cat"][fr], x, y, { K: "#6d6a7a", D: "#c08a4a", E: "#2b1d3a", N: "#ff8fb0" });
-}
-
 /* ================= Стан ================= */
 let DATA = null;
 const st = { x: 0, y: Y0, tx: null, ty: null, auto: null, face: "up", flip: false, walkT: 0, moving: false, stuck: 0, t: 0,
-  camX: 0, camY: 0, trail: [], opened: new Set(), notes: new Set(), near: -1, bubble: null, parts: [], fw: [], ended: false };
-let paused = true, thumbs = [];
-
-function trailAt(dist){
-  // точка сліду на відстані dist позаду лідера: так партнер і улюбленець ідуть слідом
-  let acc = 0, px = st.x, py = st.y;
-  for (let k = st.trail.length - 1; k >= 0; k--){
-    const p = st.trail[k], d = Math.hypot(px - p.x, py - p.y);
-    if (acc + d >= dist){ const t = (dist - acc) / d; return { x: px + (p.x - px) * t, y: py + (p.y - py) * t }; }
-    acc += d; px = p.x; py = p.y;
-  }
-  return { x: px, y: py + (dist - acc) };
-}
+  camX: 0, camY: 0, hx: 0, hy: -1, fol: [], hold: 0, opened: new Set(), notes: new Set(), near: -1, bubble: null, parts: [], fw: [], ended: false };
+let paused = true, thumbs = [], PETS_ON = [];
 
 /* ================= Кадр ================= */
 let last = 0;
@@ -459,17 +441,18 @@ function loop(now){
 }
 function update(dt){
   let vx = 0, vy = 0, ghost = false;
-  if (!paused){
+  if (st.hold > 0) st.hold -= dt;
+  if (!paused && st.hold <= 0){
     if (keys.l || keys.r || keys.u || keys.d){ vx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); vy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0); st.tx = null; st.auto = null; }
     else if (st.auto !== null){
-      // автопілот іде стежкою до наступного спогаду
+      // автопілот іде стежкою до наступної зупинки: записки, спогаду або будиночка
       ghost = true;
-      const goal = st.auto === 99 ? { x: HOUSE.x + 30, y: HOUSE.y + 30 } : memPos(st.auto);
+      const goal = st.auto;
       const onPath = Math.abs(st.x - pathX(st.y)) < 4;
-      if (Math.abs(st.y - (goal.y + 12)) > 10){
+      if (Math.abs(st.y - goal.y) > 10){
         if (!onPath){ vx = pathX(st.y) - st.x; vy = 0; }
-        else { const ny = st.y + Math.sign(goal.y + 12 - st.y) * 4; vx = pathX(ny) - st.x; vy = ny - st.y; }
-      } else { vx = goal.x - st.x; vy = goal.y + 12 - st.y; if (Math.hypot(vx, vy) < 3){ st.auto = null; vx = vy = 0; } }
+        else { const ny = st.y + Math.sign(goal.y - st.y) * 4; vx = pathX(ny) - st.x; vy = ny - st.y; }
+      } else { vx = goal.x - st.x; vy = goal.y - st.y; if (Math.hypot(vx, vy) < 3){ st.auto = null; vx = vy = 0; } }
     } else if (st.tx !== null){
       vx = st.tx - st.x; vy = st.ty - st.y;
       if (Math.hypot(vx, vy) < 2){ st.tx = null; vx = vy = 0; }
@@ -486,13 +469,25 @@ function update(dt){
     if (moved < sp * .2){ st.stuck += dt; if (st.stuck > .35){ st.tx = null; st.stuck = 0; } } else st.stuck = 0;
     if (Math.abs(vx) > Math.abs(vy) * 1.2){ st.face = "side"; st.flip = vx < 0; } else st.face = vy < 0 ? "up" : "down";
     st.walkT += dt * 6;
-    const lp = st.trail[st.trail.length - 1];
-    if (!lp || Math.hypot(lp.x - st.x, lp.y - st.y) > 1.5){ st.trail.push({ x: st.x, y: st.y }); if (st.trail.length > 80) st.trail.shift(); }
+    // напрям руху (згладжений): від нього рахуємо, де стоять партнер і улюбленці
+    const d = Math.hypot(st.x - ox, st.y - oy);
+    if (d > .01){ st.hx += ((st.x - ox) / d - st.hx) * Math.min(1, dt * 6); st.hy += ((st.y - oy) / d - st.hy) * Math.min(1, dt * 6); const n = Math.hypot(st.hx, st.hy) || 1; st.hx /= n; st.hy /= n; }
+  }
+  // гурт: половинка поруч, улюбленці трохи позаду біля ніг
+  {
+    const px = -st.hy, py = st.hx, side = st.face === "side" ? (st.flip ? -1 : 1) : 1;
+    const want = [{ x: st.x + px * 10 * side - (st.face === "side" ? st.hx * 2 : 0), y: st.y + py * 10 * side + (st.face === "side" ? 1 : 0) }];
+    const offs = [[-11, 5], [5, 7], [-3, 10]];
+    PETS_ON.forEach((_, k) => { const [a, b] = offs[k] || offs[0]; want.push({ x: st.x + px * a - st.hx * b, y: st.y + py * a - st.hy * b }); });
+    want.forEach((w, k) => { const f = st.fol[k] || (st.fol[k] = { x: w.x, y: w.y }); const kk = Math.min(1, dt * (k ? 5 : 9)); f.x += (w.x - f.x) * kk; f.y += (w.y - f.y) * kk; });
   }
 
   for (let i = 0; i < 12; i++){
     if (!DATA.notes[i] || st.notes.has(i)) continue;
-    if (Math.hypot(st.x - pathX(noteY(i)), st.y - noteY(i)) < 9){ st.notes.add(i); st.bubble = { text: DATA.notes[i], t: 3.6 }; music.chime(1); hud(); }
+    if (Math.hypot(st.x - pathX(noteY(i)), st.y - noteY(i)) < 9){
+      st.notes.add(i); st.bubble = { text: DATA.notes[i], t: 3.6 }; music.chime(1); hud();
+      st.hold = 1.4; st.tx = null; if (st.auto && st.auto.kind === "note") st.auto = null;   // зупиняємось прочитати
+    }
   }
   if (st.bubble && (st.bubble.t -= dt) <= 0) st.bubble = null;
 
@@ -554,12 +549,12 @@ function render(){
   // усе, що стоїть, малюємо за y (щоб герої заходили за рамки й поверх них)
   const draws = [];
   for (let i = 0; i < 12; i++){ const p = memPos(i); draws.push({ y: p.y, f: () => frame(i) }); }
-  const lead = { x: st.x, y: st.y }, mate = trailAt(9), petP = trailAt(19);
+  const lead = { x: st.x, y: st.y }, mate = st.fol[0] || lead;
   const fr = st.moving ? 1 + (Math.floor(st.walkT) % 2) : 0, fr2 = st.moving ? 1 + ((Math.floor(st.walkT) + 1) % 2) : 0;
   const face2 = st.face, flip2 = st.flip;
   draws.push({ y: mate.y, f: () => { const [x, y] = S(mate.x, mate.y); person(x - 4, y - 16 + (fr2 === 1 ? -1 : 0), DATA.look[1], fr2, face2, flip2); } });
   draws.push({ y: lead.y + .1, f: () => { const [x, y] = S(lead.x, lead.y); person(x - 4, y - 16 + (fr === 1 ? -1 : 0), DATA.look[0], fr, st.face, st.flip); } });
-  if (DATA.pet) draws.push({ y: petP.y, f: () => { const [x, y] = S(petP.x, petP.y); pet(x - 3, y - 7, st.moving ? Math.floor(st.walkT * 1.5) % 2 : 0); } });
+  PETS_ON.forEach((pp, k) => { const f = st.fol[k + 1]; if (!f) return; draws.push({ y: f.y, f: () => { const [x, y] = S(f.x, f.y); RIK_PETS.draw(g, x - 4, y, pp, st.moving ? (Math.floor(st.walkT * 1.5) + k) % 2 : 0); } }); });
   draws.sort((a, b) => a.y - b.y).forEach(d => d.f());
 
   const [hx, hy] = S((lead.x + mate.x) / 2, Math.min(lead.y, mate.y) - 16);
@@ -628,12 +623,15 @@ function aim(e){ st.tx = Math.max(6, Math.min(WW - 6, e.clientX / SC + st.camX))
 cv.addEventListener("pointerdown", e => { if (paused) return; holding = true; aim(e); hideTip(); });
 cv.addEventListener("pointermove", e => { if (holding && !paused) aim(e); });
 addEventListener("pointerup", () => { holding = false; });
-btnNext.onclick = () => {
-  hideTip(); st.tx = null;
-  let best = -1;
-  for (let i = 0; i < 12; i++) if (!st.opened.has(i)){ best = i; break; }
-  st.auto = best < 0 ? 99 : best;
-};
+// зупинки по порядку: записка місяця, потім його спогад, у кінці будиночок
+function nextStop(){
+  for (let i = 0; i < 12; i++){
+    if (DATA.notes[i] && !st.notes.has(i)){ const y = noteY(i); return { kind: "note", x: pathX(y), y }; }
+    if (!st.opened.has(i)){ const p = memPos(i); return { kind: "mem", x: p.x, y: p.y + 12 }; }
+  }
+  return { kind: "house", x: HOUSE.x + 20, y: HOUSE.y + 28 };
+}
+btnNext.onclick = () => { hideTip(); st.tx = null; st.hold = 0; st.auto = nextStop(); };
 btnAct.onclick = act;
 function hideTip(){ document.getElementById("tip").style.opacity = 0; }
 setTimeout(hideTip, 9000);
@@ -821,7 +819,7 @@ function closeAll(){
   ["ovMem","ovLetter","ovPz"].forEach(id => $(id).classList.remove("show")); paused = false;
 }
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeAll));
-$("again").onclick = () => { closeAll(); st.x = pathX(Y0); st.y = Y0; st.trail = []; };
+$("again").onclick = () => { closeAll(); st.x = pathX(Y0); st.y = Y0; st.fol = []; };
 
 /* ================= Музика: власна 8-біт мелодія ================= */
 const music = (() => {
@@ -858,14 +856,23 @@ async function loadData(){
   const d = j.data, f = j.files || {};
   const urlOf = p => (p && f[p]) || null;
   return {
-    year: d.year, names: d.names, pet: d.pet, petName: d.petName, look: d.look,
+    year: d.year, names: d.names, pets: petsOf(d), look: d.look,
     months: d.months.map(m => ({ text: m.text, photos: (m.photos || []).map(urlOf).filter(Boolean), voice: urlOf(m.voice) })),
     notes: d.notes || [], letter: j.letter ?? "", from: d.from, unlockAt: d.unlockAt, letterLocked: !!j.letterLocked
   };
 }
+// улюбленці: новий формат pets[] або старий pet/petName
+function petsOf(d){
+  if (Array.isArray(d.pets)) return d.pets.filter(p => p && RIK_PETS.LIST[p.type]).slice(0, 3);
+  if (d.pet === "cat" || d.pet === "dog"){ const [c1, c2] = d.pet === "cat" ? ["#A9AFB8","#7D848E"] : ["#D8B48A","#A9805A"]; return [{ type: d.pet, c1, c2, name: d.petName || "" }]; }
+  return [];
+}
 function titleChars(){
   const c = $("tChars"); g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 48, 24);
-  person(10, 4, DATA.look[0], 0, "down"); person(21, 4, DATA.look[1], 0, "down"); if (DATA.pet) pet(33, 11, 0);
+  const n = PETS_ON.length, w = 22 + n * 10, c2 = $("tChars"); c2.width = Math.max(48, w + 4); c2.style.width = c2.width * 4 + "px";
+  const x0 = Math.round((c2.width - w) / 2);
+  person(x0, 4, DATA.look[0], 0, "down"); person(x0 + 11, 4, DATA.look[1], 0, "down");
+  PETS_ON.forEach((p, k) => RIK_PETS.draw(g, x0 + 22 + k * 10, 21, p, 0));
   g = cx;
 }
 (async () => {
@@ -873,7 +880,9 @@ function titleChars(){
   catch (e){ $("load").innerHTML = `<div style="text-align:center;line-height:1.8;padding:20px">НЕ ВДАЛОСЯ ВІДКРИТИ<br><span style="font-family:Manrope;font-size:15px">Перевір посилання або спробуй пізніше.</span></div>`; return; }
   thumbs = DATA.months.map(m => { const im = new Image(); const s = (m.photos || []).find(p => !isVid(p)); if (s) im.src = s; return im; });
   $("tLogo").textContent = `НАШ ${DATA.year}`;
-  $("tSub").textContent = `${DATA.names[0]} ♥ ${DATA.names[1]}${DATA.pet && DATA.petName ? " і " + DATA.petName : ""}`;
+  PETS_ON = DATA.pets || [];
+  const pn = PETS_ON.map(p => p.name).filter(Boolean);
+  $("tSub").textContent = `${DATA.names[0]} ♥ ${DATA.names[1]}${pn.length ? " і " + pn.join(", ") : ""}`;
   await document.fonts.load("8px 'Press Start 2P'", "СІЧЕНЬ ЛЮТИЙ ABC 0123").catch(() => {});
   drawMap(); titleChars(); hud();
   st.x = pathX(Y0);

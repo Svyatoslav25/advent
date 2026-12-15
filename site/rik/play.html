@@ -3,90 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#160f2a">
+<meta name="theme-color" content="#1d1433">
 <title>Наш рік — гра для двох</title>
-<meta name="claude:search" content="Піксельна гра-подарунок для пари: двоє персонажів ідуть крізь 12 місяців року, відкривають рамки зі спільними фото й голосовими, а в кінці читають лист. Сезони змінюються від снігу до квітів, літа й осені. Схоже на ретро-платформер.">
+<meta name="claude:search" content="Піксельна гра-подарунок для пари з видом згори: двоє персонажів вільно гуляють картою крізь 12 місяців року, відкривають рамки зі спільними фото й голосовими, збирають записки, а в кінці читають лист. Сезони змінюються від снігу до квітів, моря й осені. Схоже на ретро-RPG.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#160f2a;color:#fff6e8;overflow:hidden;font-family:Manrope,system-ui,sans-serif;
+html,body{height:100%;background:#1d1433;color:#fff6e8;overflow:hidden;font-family:Manrope,system-ui,sans-serif;
   touch-action:none;user-select:none;-webkit-user-select:none}
 canvas#g{position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
-.px{font-family:"Press Start 2P",monospace;letter-spacing:.5px}
-.hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;
-  align-items:center;pointer-events:none;z-index:3}
-.hud .chip{pointer-events:auto;background:rgba(22,15,42,.72);border:2px solid #fff6e8;padding:8px 10px;font-size:10px;line-height:1}
-.hud button.chip{color:#fff6e8;cursor:pointer}
-.pad{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));z-index:3;width:68px;height:68px;border:3px solid #fff6e8;
-  background:rgba(22,15,42,.55);color:#fff6e8;font-size:22px;display:flex;align-items:center;justify-content:center}
-.pad.l{left:16px}.pad.r{right:16px}
-.pad.on{background:rgba(255,246,232,.25)}
-.act{position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));z-index:3;
-  border:3px solid #2a1605;background:#ffcf5a;color:#2a1605;font-size:11px;padding:14px 16px;display:none;cursor:pointer;
-  box-shadow:0 4px 0 #2a1605;animation:bob 1s ease-in-out infinite}
-@keyframes bob{50%{transform:translate(-50%,-3px)}}
-.ov{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:18px;
-  background:rgba(14,9,28,.78);backdrop-filter:blur(3px)}
+.px{font-family:"Press Start 2P",monospace}
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center;z-index:3;pointer-events:none}
+.chip{pointer-events:auto;background:#fff6e8;color:#2b1d3a;border:3px solid #2b1d3a;padding:7px 9px;font-size:9px;line-height:1;box-shadow:0 3px 0 #2b1d3a}
+button.chip{cursor:pointer}
+.hud .sp{flex:1}
+.bar{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;z-index:3;pointer-events:none;padding:0 10px}
+.bar .b{pointer-events:auto}
+.tip{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 46px);transform:translateX(-50%);z-index:3;
+  background:rgba(29,20,51,.85);color:#fff6e8;font-size:13px;padding:8px 12px;border:2px solid #fff6e8;text-align:center;width:max-content;max-width:90vw;
+  transition:opacity .6s;pointer-events:none}
+.ov{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(18,11,34,.8)}
 .ov.show{display:flex}
-.card{width:min(460px,100%);max-height:calc(100% - 20px);overflow:auto;background:#fff6e8;color:#2b1d3a;border:4px solid #2b1d3a;
-  box-shadow:8px 8px 0 rgba(0,0,0,.35);padding:18px;position:relative}
-.card h2{font-family:"Press Start 2P",monospace;font-size:13px;line-height:1.5;margin-bottom:12px;color:#7a2e5c}
-.card p{font-size:16px;line-height:1.5;white-space:pre-wrap}
+.card{width:min(440px,100%);max-height:calc(100% - 16px);overflow:auto;background:#fff6e8;color:#2b1d3a;border:4px solid #2b1d3a;
+  box-shadow:6px 6px 0 rgba(0,0,0,.4);padding:16px;position:relative}
+.card h2{font-family:"Press Start 2P",monospace;font-size:12px;line-height:1.6;margin:0 30px 12px 0;color:#9b2f63}
+.card p{font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .ph{position:relative;background:#2b1d3a;border:3px solid #2b1d3a;margin-bottom:12px;aspect-ratio:4/5;overflow:hidden}
 .ph img,.ph video{width:100%;height:100%;object-fit:cover;display:block}
-.ph .nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(43,29,58,.7);color:#fff;width:38px;height:38px;
-  font-size:16px;cursor:pointer}
+.ph .nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(43,29,58,.75);color:#fff;width:40px;height:40px;font-size:15px;cursor:pointer}
 .ph .nav.p{left:6px}.ph .nav.n{right:6px}
 .ph .cnt{position:absolute;right:8px;bottom:8px;background:rgba(43,29,58,.8);color:#fff;font-size:9px;padding:5px 6px}
-.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-.b{font-family:"Press Start 2P",monospace;font-size:10px;border:3px solid #2b1d3a;background:#ffcf5a;color:#2b1d3a;padding:12px 14px;
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.b{font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.3;border:3px solid #2b1d3a;background:#ffcc4d;color:#2b1d3a;padding:12px 14px;
   cursor:pointer;box-shadow:0 4px 0 #2b1d3a}
 .b:active{transform:translateY(3px);box-shadow:0 1px 0 #2b1d3a}
-.b.alt{background:#fff6e8}
-.b.voice.playing{background:#f28bb0}
-.title{text-align:center}
-.title .logo{font-size:clamp(20px,6vw,34px);line-height:1.4;color:#ffcf5a;text-shadow:4px 4px 0 #7a2e5c;margin-bottom:18px}
-.title .names{font-size:clamp(11px,3vw,14px);line-height:1.8;margin-bottom:26px}
-.title .hint{font-size:13px;opacity:.75;margin-top:18px;line-height:1.5}
-.letter{background:#fffaf0 repeating-linear-gradient(transparent 0 27px,#e8dcc6 27px 28px);font-size:17px;line-height:28px;
-  min-height:180px;white-space:pre-wrap;padding:4px 2px}
-.letter .sig{display:block;text-align:right;margin-top:10px;font-style:italic}
-.x{position:absolute;right:8px;top:8px;border:0;background:none;font-size:20px;cursor:pointer;color:#2b1d3a}
-@media (hover:hover) and (pointer:fine){.pad{display:none}}
+.b.alt{background:#fff6e8}.b.pink{background:#ff7aa8}
+.b.voice.playing{background:#ff7aa8}
+.x{position:absolute;right:6px;top:6px;border:0;background:none;font-size:20px;cursor:pointer;color:#2b1d3a;width:36px;height:36px}
+.title{text-align:center;max-width:420px}
+.title .logo{font-size:clamp(18px,6vw,30px);line-height:1.5;color:#ffcc4d;text-shadow:3px 3px 0 #9b2f63;margin-bottom:6px}
+.title .sub{font-size:15px;opacity:.85;margin-bottom:18px}
+.title canvas{width:192px;height:96px;image-rendering:pixelated;margin:0 auto 22px;display:block}
+.title .hint{font-size:13px;opacity:.7;margin-top:16px;line-height:1.5}
+.pz{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#2b1d3a;border:3px solid #2b1d3a;aspect-ratio:4/5;margin-bottom:10px}
+.pz div{background-size:300% 300%;cursor:pointer}
+.pz div.sel{outline:3px solid #ff7aa8;outline-offset:-3px}
+.pz.done{gap:0}
+.scr{position:relative;aspect-ratio:4/5;border:3px solid #2b1d3a;margin-bottom:10px;overflow:hidden;background:#2b1d3a}
+.scr img{width:100%;height:100%;object-fit:cover;display:block}
+.scr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.pairs button{aspect-ratio:1;border:3px solid #2b1d3a;background:#9b2f63;font-size:clamp(20px,7vw,30px);cursor:pointer;color:transparent;box-shadow:0 3px 0 #2b1d3a}
+.pairs button.up{background:#fff;color:inherit}
+.pairs button.ok{background:#c8f0c0;color:inherit}
+.catch{position:relative;height:min(52vh,380px);border:3px solid #2b1d3a;background:linear-gradient(#ffd9e6,#fff6e8);overflow:hidden;margin-bottom:10px;touch-action:none}
+.catch i{position:absolute;font-style:normal;font-size:30px;cursor:pointer;user-select:none;line-height:1;padding:6px}
+.muted{font-size:13px;opacity:.7}
+.letter{background:#fffaf0 repeating-linear-gradient(transparent 0 27px,#eadfca 27px 28px);font-size:17px;line-height:28px;
+  min-height:160px;white-space:pre-wrap;overflow-wrap:anywhere;padding:2px}
+.letter .sig{display:block;text-align:right;margin-top:8px;font-style:italic}
+.cd{font-family:"Press Start 2P",monospace;font-size:18px;text-align:center;margin:18px 0;color:#9b2f63;line-height:1.6}
+.load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;background:#1d1433;font-size:11px}
 </style>
 </head>
 <body>
 <canvas id="g"></canvas>
 
 <div class="hud">
-  <div class="chip px" id="hudHearts">♥ 0/12</div>
-  <button class="chip px" id="mute" aria-label="Звук">♪ ON</button>
+  <div class="chip px" id="hudH">♥ 0/12</div>
+  <div class="chip px" id="hudN">✉ 0/0</div>
+  <div class="sp"></div>
+  <button class="chip px" id="mute" aria-label="Звук">♪</button>
 </div>
-<button class="pad l px" id="padL" aria-label="Назад">◀</button>
-<button class="pad r px" id="padR" aria-label="Вперед">▶</button>
-<button class="act px" id="act">▲ ВІДКРИТИ</button>
+<div class="tip" id="tip">Торкнись будь-де, щоб піти туди. Відкривай рамки зі спогадами і збирай записки ✉</div>
+<div class="bar">
+  <button class="b" id="btnAct" style="display:none">▲ ВІДКРИТИ</button>
+  <button class="b alt" id="btnNext">➜ ДО СПОГАДУ</button>
+</div>
 
 <div class="ov show" id="ovTitle">
   <div class="title">
-    <div class="logo px" id="tLogo">НАШ 2026</div>
-    <div class="names px" id="tNames">…</div>
-    <button class="b" id="start">▶ ПОЧАТИ</button>
-    <div class="hint">Ідіть разом крізь рік і збирайте спогади.<br>← → на клавіатурі або кнопки на екрані.</div>
+    <div class="logo px" id="tLogo">НАШ РІК</div>
+    <div class="sub" id="tSub"></div>
+    <canvas id="tChars" width="48" height="24"></canvas>
+    <button class="b pink" id="start">▶ ГРАТИ</button>
+    <div class="hint">Гуляйте разом крізь рік: 12 місяців, 12 спогадів і лист у кінці.<br>Зі звуком краще 🔊</div>
+  </div>
+</div>
+
+<div class="ov" id="ovPz">
+  <div class="card">
+    <h2 id="pzT">ЗБЕРИ СПОГАД</h2>
+    <p class="muted" id="pzH" style="margin-bottom:10px"></p>
+    <div id="pzBox"></div>
+    <div class="row"><button class="b alt" id="pzSkip">ПРОПУСТИТИ ➜</button><span class="muted px" id="pzC"></span></div>
   </div>
 </div>
 
 <div class="ov" id="ovMem">
   <div class="card">
     <button class="x" data-close aria-label="Закрити">✕</button>
-    <h2 id="mTitle">СІЧЕНЬ</h2>
+    <h2 id="mT">СІЧЕНЬ</h2>
     <div class="ph" id="mPh"></div>
     <p id="mText"></p>
     <div class="row">
       <button class="b voice" id="mVoice">▶ ГОЛОСОВЕ</button>
-      <button class="b alt" data-close>ДАЛІ →</button>
+      <button class="b alt" data-close>ДАЛІ ➜</button>
     </div>
   </div>
 </div>
@@ -95,573 +120,768 @@ canvas#g{position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:c
   <div class="card">
     <button class="x" data-close aria-label="Закрити">✕</button>
     <h2>ЛИСТ ДЛЯ ТЕБЕ</h2>
-    <div class="letter" id="lText"></div>
-    <div class="row"><button class="b" id="again">↺ ЩЕ РАЗ</button></div>
+    <div id="lBody"></div>
+    <div class="row"><button class="b alt" id="again">↺ ЩЕ РАЗ</button></div>
   </div>
 </div>
 
+<div class="load px" id="load">ЗАВАНТАЖЕННЯ…</div>
+
 <script>
+{
 "use strict";
-/* ============ Дані ============
-   Пізніше приходять із функції за токеном подарунка; зараз — демо. */
+const FN = "https://kkkdftfclzvowpyrwkqd.supabase.co/functions/v1/rik";
 const MONTHS = ["СІЧЕНЬ","ЛЮТИЙ","БЕРЕЗЕНЬ","КВІТЕНЬ","ТРАВЕНЬ","ЧЕРВЕНЬ","ЛИПЕНЬ","СЕРПЕНЬ","ВЕРЕСЕНЬ","ЖОВТЕНЬ","ЛИСТОПАД","ГРУДЕНЬ"];
 
+/* ================= Демо-дані ================= */
 function demoPhoto(i, k){
-  const c = document.createElement("canvas"); c.width = 400; c.height = 500;
-  const x = c.getContext("2d");
-  const hues = [215,250,120,330,100,45,30,20,40,25,260,210];
-  const g = x.createLinearGradient(0,0,0,500);
-  g.addColorStop(0, `hsl(${hues[i]},60%,${60+k*8}%)`); g.addColorStop(1, `hsl(${hues[i]+30},55%,35%)`);
-  x.fillStyle = g; x.fillRect(0,0,400,500);
-  x.font = "150px serif"; x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillText(["⛄","💌","🌱","🌸","🚲","🏖️","🍉","🌅","🍂","🎃","☕","🎄"][i], 200, 230);
-  x.fillStyle = "rgba(255,255,255,.85)"; x.font = "bold 26px sans-serif";
-  x.fillText(`фото ${k+1}`, 200, 440);
+  const c = document.createElement("canvas"); c.width = 360; c.height = 450;
+  const x = c.getContext("2d"), hues = [215,250,120,330,100,45,195,20,40,25,260,210];
+  const gr = x.createLinearGradient(0, 0, 0, 450);
+  gr.addColorStop(0, `hsl(${hues[i]},60%,${62 + k * 8}%)`); gr.addColorStop(1, `hsl(${hues[i] + 30},55%,34%)`);
+  x.fillStyle = gr; x.fillRect(0, 0, 360, 450);
+  x.font = "140px serif"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(["⛄","💌","🌱","🌸","🧺","🌻","🏖️","🔥","🍎","🎃","☔","🎄"][i], 180, 210);
+  x.fillStyle = "rgba(255,255,255,.85)"; x.font = "bold 24px sans-serif"; x.fillText(`демо-фото ${k + 1}`, 180, 400);
   return c.toDataURL("image/jpeg", .85);
 }
-const DEMO = {
-  year: 2026,
-  names: ["Свят", "Катя"],
-  look: [
-    { hair:"#3b2416", style:"short", top:"#3f6fd8", bottom:"#2b2f45", skin:"#f2c9a0" },
-    { hair:"#c9772f", style:"long",  top:"#e2557d", bottom:"skirt", skin:"#f6d2b3" }
-  ],
-  pet: "cat",
-  months: MONTHS.map((m, i) => ({
-    text: [
-      "Перший сніг цього року і твої холодні щоки 🙂",
-      "Наш перший День закоханих разом.",
-      "Березень, коли ми посадили базилік на підвіконні.",
-      "Сакура в парку і морозиво, яке розтануло за хвилину.",
-      "Велопрогулянка до озера. Я досі пам'ятаю той захід сонця.",
-      "Море! Ти обгоріла, а я сміявся.",
-      "Кавуни, балкон і фільми до третьої ночі.",
-      "Найкрасивіший захід сонця на даху.",
-      "Перші жовті листки і твій новий светр.",
-      "Гарбузи, какао і наш Хелловін.",
-      "Дощ, плед і серіал, який ми так і не досивились.",
-      "Ялинка, вогники і ти поруч. Найкращий грудень."
-    ][i],
-    photos: [demoPhoto(i,0), demoPhoto(i,1)],
-    voice: null
-  })),
-  letter: "Моя люба,\n\nцей рік був найкращим, бо кожен його день був із тобою. Дякую за сміх, за терпіння, за каву зранку і за те, що ти завжди поруч.\n\nДалі буде ще краще. Обіцяю.",
-  from: "Твій Свят"
-};
-const DATA = DEMO;
+function demo(){
+  return {
+    year: 2026, names: ["Свят", "Катя"], pet: "cat", petName: "Мурчик",
+    look: [
+      { skin: "#f1c7a0", hair: "#3b2416", style: "short", top: "#3f6fd8", bottom: "#2b2f45", acc: "" },
+      { skin: "#f6d3b5", hair: "#c9772f", style: "long", top: "#e2557d", bottom: "skirt", acc: "bow" }
+    ],
+    months: MONTHS.map((m, i) => ({
+      text: ["Перший сніг цього року і твої холодні щоки.","Наш перший День закоханих разом.","Посадили базилік на підвіконні. Він вижив!",
+        "Сакура в парку і морозиво, яке розтануло за хвилину.","Пікнік біля озера. Я досі пам'ятаю той захід сонця.","Поле соняшників і твоя смішна панама.",
+        "Море! Ти обгоріла, а я сміявся.","Намет, вогнище і зорі до ранку.","Яблука з бабусиного саду.","Гарбузи, какао і наш Хелловін.",
+        "Дощ, плед і серіал, який ми так і не додивились.","Ялинка, вогники і ти поруч. Найкращий грудень."][i],
+      photos: [demoPhoto(i, 0), demoPhoto(i, 1)], voice: null
+    })),
+    notes: ["Ти моя людина","Обожнюю твій сміх","Дякую за кожен ранок","З тобою навіть понеділки добрі","Ти найкраща","Я пишаюсь тобою",
+      "Хочу з тобою ще 100 років","Ти мій дім","Обіймаю тебе подумки","Пам'ятаєш той день? Я так","Ти найкрасивіша","Люблю тебе ♥"],
+    letter: "Моя люба,\n\nцей рік був найкращим, бо кожен його день був із тобою. Дякую за сміх, за терпіння, за каву зранку і за те, що ти завжди поруч.\n\nДалі буде ще краще. Обіцяю.",
+    from: "Твій Свят", unlockAt: null, letterLocked: false
+  };
+}
 
-/* ============ Полотно ============ */
+/* ================= Полотно ================= */
 const cv = document.getElementById("g"), cx = cv.getContext("2d");
-let W = 320, H = 180, SC = 4, PORTRAIT = false;
+let W = 200, H = 400, SC = 2;
 function resize(){
   const sw = innerWidth, sh = innerHeight;
-  PORTRAIT = sh > sw * 1.15;
-  SC = PORTRAIT ? Math.max(2, Math.round(sw / 135)) : Math.max(1, Math.min(Math.floor(sh / 170), Math.floor(sw / 180)));
+  SC = sw < sh ? Math.max(2, Math.round(sw / 190)) : Math.max(2, Math.floor(sh / 260));
   W = Math.ceil(sw / SC); H = Math.ceil(sh / SC);
-  cv.width = W; cv.height = H;
-  cv.style.width = W * SC + "px"; cv.style.height = H * SC + "px";
+  cv.width = W; cv.height = H; cv.style.width = W * SC + "px"; cv.style.height = H * SC + "px";
   cx.imageSmoothingEnabled = false;
 }
 addEventListener("resize", resize); resize();
 
-/* ============ Світ ============ */
-const ZONE = 260, START = 150, END_ZONE = 300;
-const WORLD = START + ZONE * 12 + END_ZONE;
-const memX = i => START + ZONE * i + 170;       // де стоїть рамка зі спогадом
-const signX = i => START + ZONE * i + 40;       // табличка з назвою місяця
-const HOUSE_X = START + ZONE * 12 + 170;
-const groundY = () => PORTRAIT ? Math.round(H * .64) : H - 30;
+/* ================= Світ ================= */
+const WW = 520, ZH = 340, TOP = 230, BOT = 230;
+const WH = TOP + ZH * 12 + BOT;
+const Y0 = WH - 120, YEND = 120;
+const bandBot = i => WH - BOT - ZH * i;
+const pathX = y => WW / 2 + 62 * Math.sin(y / 150) + 26 * Math.sin(y / 61 + 1.3);
+const monthAtY = y => Math.max(0, Math.min(11, Math.floor((WH - BOT - y) / ZH)));
+const memY = i => bandBot(i) - ZH * .55;
+const memSide = i => (i % 2 ? -1 : 1);
+const memPos = i => ({ x: pathX(memY(i)) + memSide(i) * 34, y: memY(i) });
+const noteY = i => bandBot(i) - ZH * .18;
+const HOUSE = { x: pathX(YEND + 10), y: YEND - 30 };
 
-// Палітра місяців: небо верх/низ, земля, трава, дерево, частинки
-const PAL = [
-  ["#1f2d55","#6a7fb2","#e9eff8","#ffffff","pineSnow","snow"],
-  ["#2c2d63","#9a8fc8","#eef0fa","#ffffff","pineSnow","snow"],
-  ["#6ea6d8","#d2e9f4","#7a5636","#78b04e","bud",null],
-  ["#7cc2f0","#eaf6ff","#6b4a2f","#5fbf5a","blossom","petal"],
-  ["#5fb6f2","#e1f4ff","#6b4a2f","#4fb14f","blossom","petal"],
-  ["#3fa6f2","#c4ecff","#6b4a2f","#3fa340","green","butterfly"],
-  ["#3a9ae8","#ffe8b8","#6b4a2f","#3a9a3a","green","butterfly"],
-  ["#e98a5e","#ffd7a0","#5a3e28","#5a8f3a","green","firefly"],
-  ["#8bb7d8","#f4e2c2","#5a3e28","#8f9a3c","autumn","leaf"],
-  ["#c77a4c","#f8cb8c","#4e3522","#9a6a2a","autumn","leaf"],
-  ["#5b6a80","#aab2be","#4a3a2e","#6b6450","bare","rain"],
-  ["#0e1c3c","#2f4c7c","#e9eff8","#ffffff","pineLights","snow"]
+// Пори року: трава, трава2, стежка, край стежки, дерево, частинки
+const SEA = [
+  ["#eef3fb","#dde6f4","#c3cfe3","#a9b8d3","pineSnow","snow"],
+  ["#f1f2fb","#e1e3f3","#c7cbe3","#adb3d3","pineSnow","snow"],
+  ["#8fbf5e","#7fae50","#c49a62","#a5804c","bud",null],
+  ["#72c25c","#63b250","#d2ab73","#b38e5a","blossom","petal"],
+  ["#68bd55","#59ad49","#d2ab73","#b38e5a","green","petal"],
+  ["#62b84c","#54a842","#d8b277","#b8935d","green","butterfly"],
+  ["#5db347","#4fa33c","#e3c488","#c6a66a","green","butterfly"],
+  ["#68ab44","#5a9a3a","#d8b277","#b8935d","green","firefly"],
+  ["#a9b04c","#99a043","#cfa56c","#ad8753","apple","leaf"],
+  ["#c98d42","#b87d37","#c79a62","#a27a48","autumn","leaf"],
+  ["#8c8b64","#7d7c58","#a8936e","#8a7756","bare","rain"],
+  ["#eef3fb","#dde6f4","#c3cfe3","#a9b8d3","pineLights","snow"]
 ];
 const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
-const mix = (a,b,t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(",")})`; };
-const shade = (h,k) => { const A = hex(h); return `rgb(${A.map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join(",")})`; };
-function monthAt(x){ return Math.max(0, Math.min(11, Math.floor((x - START) / ZONE))); }
-function monthBlend(x){
-  const f = (x - START) / ZONE - .5;
-  const a = Math.max(0, Math.min(11, Math.floor(f))), b = Math.max(0, Math.min(11, a + 1));
-  let t = f - Math.floor(f); if (f < 0) t = 0; if (a === 11) t = 0;
-  t = Math.max(0, Math.min(1, (t - .3) / .4));     // плавний перехід лише на межі
-  return { a, b, t };
-}
-
-// Детермінований «випадок»
+const shade = (h, k) => `rgb(${hex(h).map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(",")})`;
 function rnd(seed){ let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
-const trees = [];
-{ const r = rnd(7); for (let x = 20; x < WORLD; x += 34 + r() * 46) trees.push({ x, s: .75 + r() * .5, v: r() }); }
-const bushes = [];
-{ const r = rnd(11); for (let x = 10; x < WORLD; x += 20 + r() * 50) bushes.push({ x, v: r() }); }
 
-/* ============ Спрайти ============ */
-const SPR = {
-  short: [
-    "..HHHH..",
-    ".HHHHHH.",
-    ".HHSSSS.",
-    ".HSSSES.",
-    "..SSCSS.",
-    "...SSS..",
-    "..TTTT..",
-    ".TTTTTT.",
-    ".STTTTS.",
-    ".STTTTS.",
-    "..TTTT.."
-  ],
-  long: [
-    "..HHHH..",
-    ".HHHHHH.",
-    "HHHSSSS.",
-    "HHSSSES.",
-    "HHSSCSS.",
-    "HHHSSS..",
-    "HHTTTT..",
-    "HTTTTTT.",
-    ".STTTTS.",
-    ".STTTTS.",
-    "..TTTT.."
-  ],
-  pants: [["..PPPP..","..P..P..","..P..P..",".BB..BB."],["..PPPP..","..PP.P..",".P...P..","BB...BB."]],
-  skirt: [[".TTTTTT.","..S..S..","..S..S..",".BB..BB."],[".TTTTTT.","..SS.S..",".S...S..","BB...BB."]]
-};
-function drawPerson(x, yb, look, frame, flip){
-  const top = SPR[look.style === "long" ? "long" : "short"];
-  const skirt = look.bottom === "skirt";
-  const legs = (skirt ? SPR.skirt : SPR.pants)[frame];
-  const rows = top.concat(legs);
-  const col = { H: look.hair, S: look.skin, E: "#2b1d3a", C: "#f08aa0", T: look.top,
-    P: skirt ? look.top : look.bottom, B: "#3a2a22" };
-  const h = rows.length, y0 = Math.round(yb - h);
-  for (let r = 0; r < h; r++) for (let c = 0; c < 8; c++){
-    const ch = rows[r][flip ? 7 - c : c]; if (ch === ".") continue;
-    cx.fillStyle = col[ch]; cx.fillRect(Math.round(x) + c, y0 + r, 1, 1);
-  }
+/* ---------- перешкоди (сітка 4×4 px) ---------- */
+const CELL = 4, GW = Math.ceil(WW / CELL), GH = Math.ceil(WH / CELL);
+const solid = new Uint8Array(GW * GH);
+function block(x0, y0, x1, y1){
+  for (let gy = Math.max(0, Math.floor(y0 / CELL)); gy <= Math.min(GH - 1, Math.floor(y1 / CELL)); gy++)
+    for (let gx = Math.max(0, Math.floor(x0 / CELL)); gx <= Math.min(GW - 1, Math.floor(x1 / CELL)); gx++) solid[gy * GW + gx] = 1;
 }
-const CAT = [["..K...K.","..KK.KK.","K.KEKEK.","K.KKKKK.",".KKKKKK.",".K.K.K.."],["..K...K.","..KK.KK.","..KEKEK.","K.KKKKK.","KKKKKKK.","..K.K.K."]];
-const DOG = [[".....DD.","....DDDE","D...DDDN",".DDDDDD.",".DDDDDD.",".D.D.D.."],[".....DD.","....DDDE","D...DDDN","DDDDDDD.",".DDDDDD.","..D.D.D."]];
-function drawPet(x, yb, frame, flip){
-  const s = (DATA.pet === "dog" ? DOG : CAT)[frame];
-  const col = { K: "#5a5866", D: "#c08a4a", E: "#2b1d3a", N: "#2b1d3a" };
-  for (let r = 0; r < 6; r++) for (let c = 0; c < 8; c++){
-    const ch = s[r][flip ? 7 - c : c]; if (ch === ".") continue;
-    cx.fillStyle = col[ch]; cx.fillRect(Math.round(x) + c, Math.round(yb) - 6 + r, 1, 1);
-  }
-}
-function pxHeart(x, y, c){
-  const p = [".XX.XX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."];
-  cx.fillStyle = c;
-  for (let r = 0; r < 6; r++) for (let k = 0; k < 7; k++) if (p[r][k] === "X") cx.fillRect(Math.round(x)+k, Math.round(y)+r, 1, 1);
-}
+function blockOval(x, y, rx, ry){ for (let dy = -ry; dy <= ry; dy += 2){ const w = rx * Math.sqrt(1 - dy * dy / (ry * ry)); block(x - w, y + dy, x + w, y + dy + 1); } }
+const isFree = (x, y) => x > 4 && x < WW - 4 && y > YEND - 60 && y < WH - 14 && !solid[Math.floor(y / CELL) * GW + Math.floor(x / CELL)];
 
-/* ============ Фото для рамок ============ */
-const thumbs = DATA.months.map(m => { const im = new Image(); if (m.photos[0]) im.src = m.photos[0]; return im; });
-
-/* ============ Стан гри ============ */
-const st = { x: START - 90, vx: 0, cam: 0, t: 0, walkT: 0, dir: 1, opened: new Set(), near: -1, ended: false,
-  petX: START - 110, parts: [], fireworks: [] };
-const keys = { l: false, r: false };
-let paused = true;
-
-/* ============ Малювання ============ */
-function drawSky(){
-  const { a, b, t } = monthBlend(st.cam + W / 2);
-  const g = cx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, mix(PAL[a][0], PAL[b][0], t));
-  g.addColorStop(1, mix(PAL[a][1], PAL[b][1], t));
-  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-  const m = t < .5 ? a : b;
-  // зорі для темних місяців
-  if (m === 0 || m === 1 || m === 11){
-    const r = rnd(3);
-    for (let i = 0; i < 60; i++){
-      const sx = (r() * 900 - st.cam * .05) % 900; const sy = r() * (groundY() - 60);
-      if (sx < 0 || sx > W) continue;
-      cx.fillStyle = (Math.sin(st.t * 2 + i) > .6) ? "#ffffff" : "rgba(255,255,255,.55)";
-      cx.fillRect(sx|0, sy|0, 1, 1);
-    }
-  }
-  // сонце / місяць
-  const sunX = W * .78 - (st.cam * .02) % 40, sunY = Math.max(18, groundY() * .22);
-  if (m === 0 || m === 1 || m === 11){
-    const mo = ["..XXX...",".XXX....","XXX.....","XXX.....","XXX.....","XXXX....",".XXXXX..","..XXXX.."];
-    cx.fillStyle = "#f4f0d8";
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (mo[r][c] === "X") cx.fillRect((sunX|0) + c, (sunY|0) + r, 1, 1);
-  } else {
-    cx.fillStyle = m === 7 || m === 9 ? "#ffd27a" : "#fff2b0";
-    cx.fillRect((sunX-1)|0, (sunY+1)|0, 12, 8); cx.fillRect((sunX+1)|0, (sunY-1)|0, 8, 12);
-  }
-  // хмари
-  if (m >= 2 && m <= 10){
-    cx.fillStyle = m === 10 ? "rgba(120,128,142,.85)" : "rgba(255,255,255,.85)";
-    for (let i = 0; i < 6; i++){
-      const cxp = ((i * 170 - st.cam * .15 + st.t * 3) % (W + 200) + W + 200) % (W + 200) - 80;
-      const cy = 14 + (i * 23) % Math.max(20, groundY() * .35);
-      cx.fillRect(cxp|0, cy, 30, 5); cx.fillRect((cxp + 6)|0, cy - 3, 16, 3); cx.fillRect((cxp + 4)|0, cy + 5, 22, 2);
-    }
+/* ---------- піксельні примітиви ---------- */
+let g = null;
+const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+function disc(x, y, r, c){ g.fillStyle = c; for (let dy = -r; dy <= r; dy++){ const w = Math.round(Math.sqrt(r * r - dy * dy)); g.fillRect(Math.round(x - w), Math.round(y + dy), w * 2 + 1, 1); } }
+function oval(x, y, rx, ry, c){ g.fillStyle = c; for (let dy = -ry; dy <= ry; dy++){ const w = Math.round(rx * Math.sqrt(1 - (dy * dy) / (ry * ry))); g.fillRect(Math.round(x - w), Math.round(y + dy), w * 2 + 1, 1); } }
+function sprite(rows, x, y, pal, flip){
+  for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++){
+    const ch = rows[r][flip ? rows[r].length - 1 - c : c]; if (ch === "." || !pal[ch]) continue;
+    g.fillStyle = pal[ch]; g.fillRect(Math.round(x) + c, Math.round(y) + r, 1, 1);
   }
 }
-function drawHills(){
-  const { a, b, t } = monthBlend(st.cam + W / 2);
-  const base = mix(PAL[a][1], PAL[b][1], t);
-  const gy = groundY();
-  const layers = [[.25, .62, 22, 0.012], [.5, .78, 14, 0.02]];
-  for (const [par, k, amp, fr] of layers){
-    const A = base.match(/\d+/g).map(Number);
-    cx.fillStyle = `rgb(${A.map(v => Math.round(v * k)).join(",")})`;
-    for (let sx = 0; sx < W; sx++){
-      const wx = sx + st.cam * par;
-      const h = amp + Math.sin(wx * fr) * amp * .6 + Math.sin(wx * fr * 2.7 + 1) * amp * .3;
-      cx.fillRect(sx, (gy - h)|0, 1, (h + 2)|0);
-    }
-  }
-}
-function drawTree(sx, gy, kind, s, v){
-  const h = Math.round(26 * s);
+const HEART = [".XX.XX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."];
+
+/* ---------- статична карта ---------- */
+const map = document.createElement("canvas"); map.width = WW; map.height = WH;
+function tree(x, y, kind, s, r){
+  block(x - 3, y - 3, x + 3, y + 2);
+  oval(x + 2, y + 3, 7 * s, 3 * s, "rgba(0,0,0,.18)");
   if (kind === "pineSnow" || kind === "pineLights"){
-    cx.fillStyle = "#4a3222"; cx.fillRect(sx + 5, gy - 5, 2, 5);
-    for (let i = 0; i < 4; i++){
-      const w = 12 - i * 3, y = gy - 5 - (i + 1) * Math.round(h / 5);
-      cx.fillStyle = "#1f5a44"; cx.fillRect(sx + 6 - w / 2, y, w, Math.round(h / 5) + 2);
-      cx.fillStyle = "#ffffff"; cx.fillRect(sx + 6 - w / 2, y, w, 1);
-      if (kind === "pineLights"){
-        const cols = ["#ff5a5a","#ffd23f","#5ad1ff","#7dff6a"];
-        cx.fillStyle = cols[(i + Math.floor(st.t * 3 + v * 10)) % 4];
-        cx.fillRect(sx + 6 - w / 2 + 1 + (i % 2) * 2, y + 2, 1, 1);
-        cx.fillStyle = cols[(i + 2 + Math.floor(st.t * 3 + v * 10)) % 4];
-        cx.fillRect(sx + 6 + w / 2 - 2, y + 3, 1, 1);
-      }
-    }
-    if (kind === "pineLights"){ cx.fillStyle = "#ffd23f"; cx.fillRect(sx + 5, gy - 6 - h + 2, 2, 2); }
+    R(x - 1, y - 2, 3, 4, "#5a3a26");
+    for (let i = 0; i < 4; i++){ const w = Math.round((8 - i * 2) * s), yy = y - 4 - i * 4 * s; R(x - w, yy - 4 * s, w * 2 + 1, 5 * s, i % 2 ? "#2f7154" : "#25604a"); R(x - w + 1, yy - 4 * s, w * 2 - 1, 1, "#ffffff"); }
     return;
   }
-  cx.fillStyle = "#5a3a26"; cx.fillRect(sx + 5, gy - h * .55, 2, h * .55);
+  R(x - 1, y - 3, 3, 5, "#5a3a26");
   if (kind === "bare" || kind === "bud"){
-    cx.fillRect(sx + 3, gy - h * .75, 1, h * .25); cx.fillRect(sx + 8, gy - h * .7, 1, h * .2);
-    cx.fillRect(sx + 4, gy - h * .55 - 1, 4, 1);
-    if (kind === "bud"){ cx.fillStyle = "#9ad06a"; cx.fillRect(sx + 3, gy - h * .75 - 1, 1, 1); cx.fillRect(sx + 8, gy - h * .7 - 1, 1, 1); cx.fillRect(sx + 6, gy - h * .6, 1, 1); }
+    R(x - 5, y - 10, 1, 6, "#5a3a26"); R(x + 4, y - 9, 1, 5, "#5a3a26"); R(x - 4, y - 5, 9, 1, "#5a3a26"); R(x, y - 13, 1, 10, "#5a3a26");
+    if (kind === "bud"){ R(x - 5, y - 11, 1, 1, "#a8dc72"); R(x + 4, y - 10, 1, 1, "#a8dc72"); R(x, y - 14, 1, 1, "#a8dc72"); }
     return;
   }
-  const crown = { blossom: ["#f7b6cf","#ffd6e6"], green: ["#3c8f3a","#5cb34f"], autumn: v > .5 ? ["#d9732c","#f0a040"] : ["#c9a12a","#e8c74a"] }[kind];
-  const r = Math.round(7 * s);
-  cx.fillStyle = crown[0];
-  cx.fillRect(sx + 6 - r, gy - h, r * 2, r + 3); cx.fillRect(sx + 6 - r + 2, gy - h - 3, r * 2 - 4, 3); cx.fillRect(sx + 6 - r - 1, gy - h + 3, r * 2 + 2, r - 2);
-  cx.fillStyle = crown[1]; cx.fillRect(sx + 6 - r + 2, gy - h - 1, r - 1, 3);
+  const col = { blossom: ["#e88fb2","#f7b8d0","#ffe0ec"], green: ["#2f7d34","#3f9a3f","#62b955"], apple: ["#2f7d34","#3f9a3f","#62b955"],
+    autumn: r > .5 ? ["#b9561f","#dd7a2c","#f3a54a"] : ["#a8841c","#d3ac2e","#efd055"] }[kind];
+  const rad = Math.round(8 * s);
+  disc(x, y - 8 * s, rad, col[0]); disc(x - 1, y - 9 * s, rad - 2, col[1]); disc(x - 3, y - 11 * s, Math.max(2, rad - 5), col[2]);
+  if (kind === "apple") for (let k = 0; k < 5; k++) R(x - 5 + ((k * 7) % 11), y - 13 * s + ((k * 5) % 9), 2, 2, "#d93b3b");
 }
-function drawGround(){
-  const gy = groundY();
-  for (let sx = 0; sx < W; sx += 1){
-    const wx = sx + st.cam, m = monthAt(wx);
-    cx.fillStyle = PAL[m][2]; cx.fillRect(sx, gy, 1, H - gy);
-    cx.fillStyle = PAL[m][3]; cx.fillRect(sx, gy, 1, 2);
-    if (((wx|0) * 7) % 11 === 0){ cx.fillStyle = shade(PAL[m][2], .85); cx.fillRect(sx, gy + 6 + ((wx|0) % 9), 1, 1); }
+const LM_ZONES = [], LANDMARKS = [];
+function landmark(i, rr){
+  const yb = bandBot(i), side = -memSide(i), ly = yb - ZH * .3;
+  const lx = pathX(ly) + side * 95;
+  const zone = (x0, y0, x1, y1) => LM_ZONES.push([x0, y0, x1, y1]);
+  switch (i){
+    case 0:
+      oval(lx + 2, ly + 9, 9, 3, "rgba(0,0,0,.12)"); disc(lx, ly + 3, 7, "#ffffff"); disc(lx, ly - 7, 5, "#ffffff");
+      R(lx - 2, ly - 9, 1, 1, "#2b1d3a"); R(lx + 1, ly - 9, 1, 1, "#2b1d3a"); R(lx, ly - 7, 3, 1, "#f07a2a"); R(lx - 5, ly - 3, 10, 2, "#d93b3b");
+      R(lx + 18, ly + 2, 12, 4, "#b5562b"); R(lx + 18, ly + 6, 12, 1, "#6b3a2a");
+      block(lx - 6, ly - 2, lx + 6, ly + 9); zone(lx - 12, ly - 16, lx + 34, ly + 12); break;
+    case 1: // по льоду можна ковзатися
+      oval(lx, ly, 34, 18, "#a9c8e8"); oval(lx, ly, 31, 15, "#c9e2f7");
+      for (let k = 0; k < 7; k++) R(lx - 20 + k * 6, ly - 4 + Math.round(Math.sin(k) * 5), 4, 1, "#ffffff");
+      sprite(HEART, lx - 3, ly - 3, { X: "#ff8fb0" }); zone(lx - 36, ly - 20, lx + 36, ly + 20); break;
+    case 2:
+      oval(lx - 14, ly + 6, 10, 4, "#7fa6c9"); oval(lx + 16, ly - 8, 7, 3, "#7fa6c9");
+      R(lx - 6, ly - 16, 30, 12, "#7a5636"); for (let k = 0; k < 5; k++){ R(lx - 3 + k * 6, ly - 13, 1, 2, "#8fd06a"); R(lx - 4 + k * 6, ly - 14, 3, 1, "#a8e07a"); }
+      zone(lx - 26, ly - 20, lx + 26, ly + 12); break;
+    case 3:
+      for (let k = 0; k < 4; k++) tree(lx - 24 + k * 16, ly + (k % 2) * 10, "blossom", 1.1, 0);
+      for (let k = 0; k < 40; k++) R(lx - 34 + rr() * 68, ly - 10 + rr() * 30, 1, 1, "#ffc4dc"); zone(lx - 36, ly - 24, lx + 36, ly + 20); break;
+    case 4:
+      for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) R(lx - 15 + a * 5, ly - 10 + b * 5, 5, 5, (a + b) % 2 ? "#ffffff" : "#e0475a");
+      R(lx + 18, ly - 6, 9, 7, "#b5823f"); R(lx + 19, ly - 9, 7, 2, "#8a5f2d"); R(lx - 4, ly - 4, 3, 3, "#e0475a"); R(lx + 3, ly + 2, 3, 2, "#ffe14a");
+      block(lx + 18, ly - 8, lx + 27, ly + 1); zone(lx - 18, ly - 14, lx + 30, ly + 12); break;
+    case 5:
+      for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++){ const fx = lx - 26 + a * 10 + (b % 2) * 5, fy = ly - 14 + b * 9; R(fx, fy + 2, 1, 4, "#3f8a34"); disc(fx, fy, 2, "#ffcc33"); R(fx, fy, 1, 1, "#6b3a1a"); }
+      zone(lx - 30, ly - 18, lx + 34, ly + 22); break;
+    case 6:
+      oval(lx, ly, 46, 26, "#ecd9a6"); oval(lx + 6, ly - 2, 38, 20, "#3f9ad6"); oval(lx + 8, ly - 3, 32, 15, "#55b2e8");
+      for (let k = 0; k < 8; k++) R(lx - 10 + k * 6, ly - 8 + (k % 3) * 6, 3, 1, "#a9dcf7");
+      R(lx - 34, ly + 4, 1, 10, "#6b4426"); disc(lx - 34, ly + 3, 7, "#ff5a5a"); R(lx - 40, ly + 3, 13, 1, "#ffffff"); R(lx - 30, ly + 14, 8, 4, "#ffcc4d");
+      blockOval(lx + 6, ly - 2, 36, 18); zone(lx - 48, ly - 28, lx + 48, ly + 28); break;
+    case 7:
+      for (let k = 0; k < 12; k++) R(lx - 12 + k, ly - k / 1.2 + 10, Math.max(1, 24 - k * 2), 1, k % 2 ? "#2f8a7a" : "#27756a");
+      R(lx - 2, ly + 1, 4, 9, "#1d4a44");
+      for (let k = 0; k < 6; k++){ const a = k / 6 * Math.PI * 2; R(lx + 30 + Math.cos(a) * 6, ly + 6 + Math.sin(a) * 4, 2, 2, "#8a8496"); }
+      R(lx + 28, ly + 5, 5, 2, "#6b3a2a"); block(lx - 12, ly - 1, lx + 12, ly + 10); block(lx + 24, ly + 2, lx + 37, ly + 10);
+      zone(lx - 16, ly - 12, lx + 40, ly + 14); break;
+    case 8:
+      tree(lx - 14, ly, "apple", 1.15, 0); tree(lx + 16, ly + 6, "apple", 1.05, 0);
+      R(lx - 2, ly + 10, 10, 6, "#b5823f"); for (let k = 0; k < 4; k++) R(lx - 1 + k * 2, ly + 9, 2, 2, "#d93b3b");
+      block(lx - 2, ly + 9, lx + 8, ly + 16); zone(lx - 28, ly - 22, lx + 30, ly + 18); break;
+    case 9:
+      for (let k = 0; k < 6; k++){ const px = lx - 22 + (k % 3) * 15, py = ly - 6 + Math.floor(k / 3) * 12; oval(px, py, 5, 4, "#e8781f"); R(px - 1, py - 3, 2, 8, "#c95f14"); R(px, py - 6, 1, 2, "#3f8a34"); block(px - 5, py - 3, px + 5, py + 4); }
+      R(lx + 22, ly - 8, 14, 10, "#e3c35a"); R(lx + 22, ly - 5, 14, 1, "#c9a540"); block(lx + 22, ly - 8, lx + 36, ly + 2);
+      zone(lx - 28, ly - 14, lx + 38, ly + 12); break;
+    case 10:
+      oval(lx - 10, ly, 16, 7, "#6f8faf"); oval(lx + 18, ly + 10, 9, 4, "#6f8faf");
+      disc(lx - 8, ly - 2, 6, "#4a7fd0"); R(lx - 8, ly - 2, 1, 1, "#2b1d3a"); zone(lx - 28, ly - 10, lx + 28, ly + 16); break;
+    case 11:
+      tree(lx, ly + 8, "pineSnow", 2, 0); block(lx - 8, ly, lx + 8, ly + 12);
+      for (let k = 0; k < 4; k++){ const c = ["#e0475a","#3f6fd8","#ffcc33","#2f9a6a"][k]; R(lx - 18 + k * 9, ly + 12, 6, 5, c); R(lx - 16 + k * 9, ly + 12, 1, 5, "#ffffff"); }
+      zone(lx - 24, ly - 40, lx + 24, ly + 20); break;
   }
-  // стежка
-  cx.fillStyle = "rgba(0,0,0,.08)"; cx.fillRect(0, gy + 9, W, 4);
-  // передній план (у вертикальному екрані багато місця під стежкою)
-  const depth = H - gy;
-  if (depth > 40){
-    for (let y = gy + 16; y < H; y += 6){
-      const k = (y - gy) / depth;
-      cx.fillStyle = `rgba(20,10,40,${.03 + k * .22})`; cx.fillRect(0, y, W, 6);
+  LANDMARKS[i] = { x: lx, y: ly };
+}
+function house(){
+  const { x, y } = HOUSE;
+  oval(x + 3, y + 20, 34, 6, "rgba(0,0,0,.15)");
+  R(x - 28, y - 4, 56, 24, "#e8d2b0"); R(x - 28, y + 18, 56, 2, "#b99c74");
+  for (let k = 0; k < 16; k++) R(x - 32 + k, y - 6 - k, 64 - k * 2, 1, k % 3 === 0 ? "#8a2f3e" : "#a83a4a");
+  R(x - 32, y - 6, 64, 2, "#6e2433");
+  R(x - 4, y + 6, 8, 14, "#6b3a2a"); R(x + 2, y + 13, 1, 1, "#ffcc4d");
+  R(x + 14, y - 26, 6, 10, "#7a4a3a");
+  R(x + 40, y + 8, 2, 12, "#5a3a26"); R(x + 35, y + 2, 12, 7, "#d94a4a"); R(x + 35, y + 2, 12, 1, "#f06a6a");
+  block(x - 30, y - 22, x + 30, y + 17); block(x + 36, y + 14, x + 44, y + 20);
+}
+function drawMap(){
+  g = map.getContext("2d"); g.imageSmoothingEnabled = false;
+  for (let y = 0; y < WH; y += 2){
+    const m = monthAtY(y), into = (WH - BOT - y) - m * ZH;
+    for (let x = 0; x < WW; x += 2){
+      let mm = m;
+      if (into < 24 && m > 0 && ((x + y) / 2 % 2 === 0) && into < 24 * (((x * 7 + y * 3) % 10) / 10)) mm = m - 1;
+      g.fillStyle = ((x * 13 + y * 7) % 17) < 3 ? SEA[mm][1] : SEA[mm][0];
+      g.fillRect(x, y, 2, 2);
     }
-    const r = rnd(5);
-    for (let i = 0; i < 90; i++){
-      const wx0 = r() * WORLD * 1.3, yy = gy + 18 + r() * (depth - 24), par = 1 + (yy - gy) / depth * .5;
-      const sx = Math.round(wx0 - st.cam * par); if (sx < -6 || sx > W + 6) continue;
-      const m = monthAt(Math.max(0, wx0 / 1.3)), v = r();
-      if (PAL[m][3] === "#ffffff"){ cx.fillStyle = "rgba(255,255,255,.9)"; cx.fillRect(sx, yy|0, 4, 1); cx.fillStyle = "rgba(150,170,210,.6)"; cx.fillRect(sx + 1, (yy|0) + 1, 3, 1); continue; }
-      cx.fillStyle = shade(PAL[m][3], .9); cx.fillRect(sx, yy|0, 1, 3); cx.fillRect(sx + 2, (yy|0) - 1, 1, 4); cx.fillRect(sx + 4, yy|0, 1, 3);
-      if (v > .6){ cx.fillStyle = m >= 8 && m <= 10 ? "#d9732c" : (v > .8 ? "#ffe14a" : "#ff8ab8"); cx.fillRect(sx + 2, (yy|0) - 2, 1, 1); }
-      else if (v < .15){ cx.fillStyle = "#8a8496"; cx.fillRect(sx, (yy|0) + 1, 3, 2); }
+  }
+  const rr = rnd(42);
+  for (let i = 0; i < 12; i++) landmark(i, rr);
+  for (let pass = 0; pass < 2; pass++) for (let y = YEND - 10; y <= Y0 + 40; y++){
+    const m = monthAtY(y), x = pathX(y);
+    if (!pass) R(x - 9, y, 18, 1, SEA[m][3]);
+    else { R(x - 7, y, 14, 1, SEA[m][2]); if (((y * 31) % 23) === 0) R(x - 3 + ((y * 7) % 7), y, 1, 1, shade(SEA[m][2], .85)); }
+  }
+  for (let i = 0; i < 12; i++){
+    const p = memPos(i);
+    oval(p.x, p.y + 2, 22, 13, shade(SEA[i][3], .95)); oval(p.x, p.y + 2, 20, 11, "#d8cfc0");
+    for (let k = 0; k < 18; k++){ const a = k / 18 * Math.PI * 2; R(p.x + Math.cos(a) * 15 - 1, p.y + 2 + Math.sin(a) * 8, 3, 2, "#c6bba8"); }
+    const px = pathX(p.y); R(Math.min(px, p.x), p.y, Math.abs(p.x - px), 6, "#d8cfc0");
+    const lx = p.x + memSide(i) * 18; R(lx, p.y - 14, 1, 14, "#3a3046"); R(lx - 1, p.y - 17, 3, 3, "#3a3046");
+    block(p.x - 10, p.y - 4, p.x + 10, p.y + 1); block(lx - 1, p.y - 2, lx + 1, p.y + 1);
+  }
+  g.font = "8px 'Press Start 2P'"; g.textBaseline = "top";
+  for (let i = 0; i < 12; i++){
+    const y = bandBot(i) - 34, x = pathX(y) - memSide(i) * 30, w = Math.round(g.measureText(MONTHS[i]).width) + 8;
+    const sx = memSide(i) > 0 ? x - w : x;
+    R(sx + w / 2 - 1, y + 10, 2, 10, "#5a3a26");
+    R(sx - 1, y - 1, w + 2, 13, "#3d2616"); R(sx, y, w, 11, "#b07a42"); R(sx, y, w, 1, "#c99256");
+    g.fillStyle = "#fff6e8"; g.fillText(MONTHS[i], sx + 4, y + 2);
+    block(sx + w / 2 - 2, y + 16, sx + w / 2 + 2, y + 20);
+  }
+  const busy = (x, y, pad) => {
+    if (Math.abs(x - pathX(y)) < 18 + pad) return true;
+    for (let i = 0; i < 12; i++){ const p = memPos(i); if (Math.abs(x - p.x) < 34 + pad && Math.abs(y - p.y) < 26 + pad) return true;
+      const sy = bandBot(i) - 34; if (Math.abs(y - sy) < 26 && Math.abs(x - pathX(sy) + memSide(i) * 60) < 50) return true; }
+    for (const z of LM_ZONES) if (x > z[0] - pad && x < z[2] + pad && y > z[1] - pad && y < z[3] + pad) return true;
+    if (Math.abs(x - HOUSE.x) < 60 && Math.abs(y - HOUSE.y) < 50) return true;
+    return false;
+  };
+  const items = [];
+  for (let k = 0; k < 2600; k++){
+    const x = rr() * WW, y = rr() * WH, m = monthAtY(y), v = rr();
+    if (busy(x, y, 4)) continue;
+    if (v < .2) items.push({ t: "tree", x, y, m, s: .8 + rr() * .5, r: rr() });
+    else if (v < .55) items.push({ t: "dot", x, y, m, r: rr() });
+  }
+  items.sort((a, b) => a.y - b.y);
+  const trees = [];
+  for (const it of items){
+    const m = it.m;
+    if (it.t === "tree"){
+      if (trees.some(o => Math.abs(o.x - it.x) < 12 && Math.abs(o.y - it.y) < 9)) continue;
+      trees.push(it); tree(it.x, it.y, SEA[m][4] === "pineLights" ? "pineSnow" : SEA[m][4], it.s, it.r); continue;
     }
+    if (m <= 1 || m === 11){ R(it.x, it.y, 3, 1, "#ffffff"); R(it.x + 1, it.y + 1, 2, 1, "#c8d4e8"); continue; }
+    if (it.r < .45){ R(it.x, it.y, 1, 2, shade(SEA[m][0], .8)); R(it.x + 2, it.y - 1, 1, 3, shade(SEA[m][0], .8)); }
+    else if (it.r < .75){
+      const fc = m >= 8 && m <= 10 ? ["#d9732c","#e8b83a","#b9561f"] : m === 3 ? ["#ffc4dc","#ffffff","#f7a0c4"] : ["#ffe14a","#ff8ab8","#ffffff","#a98bff"];
+      R(it.x, it.y, 1, 1, fc[Math.floor(it.r * 100) % fc.length]);
+    } else if (it.r < .82){ R(it.x, it.y, 3, 2, "#8f8a99"); R(it.x, it.y, 2, 1, "#b4afbd"); }
   }
-}
-function drawSign(i){
-  const sx = Math.round(signX(i) - st.cam), gy = groundY();
-  if (sx < -60 || sx > W + 10) return;
-  cx.fillStyle = "#6b4426"; cx.fillRect(sx + 2, gy - 14, 2, 14);
-  cx.font = "8px 'Press Start 2P'";
-  const w = Math.round(cx.measureText(MONTHS[i]).width) + 8;
-  cx.fillStyle = "#3a2414"; cx.fillRect(sx - 2, gy - 27, w + 2, 14);
-  cx.fillStyle = "#a8743e"; cx.fillRect(sx - 1, gy - 26, w, 12);
-  cx.fillStyle = "#fff6e8"; cx.textBaseline = "top"; cx.fillText(MONTHS[i], sx + 3, gy - 24);
-}
-function drawMemory(i){
-  const sx = Math.round(memX(i) - st.cam), gy = groundY();
-  if (sx < -40 || sx > W + 40) return;
-  // мольберт із пікселізованим фото
-  cx.fillStyle = "#6b4426"; cx.fillRect(sx - 7, gy - 12, 2, 12); cx.fillRect(sx + 6, gy - 12, 2, 12);
-  const fw = 20, fh = 24, fx = sx - 9, fy = gy - 12 - fh - 2 + (st.opened.has(i) ? 0 : Math.round(Math.sin(st.t * 3 + i)));
-  cx.fillStyle = "#3a2414"; cx.fillRect(fx - 2, fy - 2, fw + 4, fh + 4);
-  cx.fillStyle = "#e8c27a"; cx.fillRect(fx - 1, fy - 1, fw + 2, fh + 2);
-  const im = thumbs[i];
-  if (im.complete && im.naturalWidth){ cx.drawImage(im, fx, fy, fw, fh); }
-  else { cx.fillStyle = "#2b1d3a"; cx.fillRect(fx, fy, fw, fh); }
-  if (!st.opened.has(i)){
-    // «запечатано»: напівпрозора завіса й сердечко
-    cx.fillStyle = "rgba(43,29,58,.55)"; cx.fillRect(fx, fy, fw, fh);
-    pxHeart(fx + 6, fy + 9 + Math.round(Math.sin(st.t * 5)), "#ff6f9a");
-    // світіння
-    cx.fillStyle = `rgba(255,220,120,${.18 + .12 * Math.sin(st.t * 4)})`; cx.fillRect(fx - 4, fy - 4, fw + 8, fh + 8);
-  }
-}
-function drawHouse(){
-  const sx = Math.round(HOUSE_X - st.cam), gy = groundY();
-  if (sx < -80 || sx > W + 80) return;
-  cx.fillStyle = "#b8624a"; cx.fillRect(sx - 22, gy - 26, 44, 26);
-  cx.fillStyle = "#7a2e3a"; for (let i = 0; i < 14; i++) cx.fillRect(sx - 26 + i * 2, gy - 26 - i, 52 - i * 4, 1);
-  cx.fillStyle = "#fff"; for (let i = 0; i < 14; i++) cx.fillRect(sx - 26 + i * 2, gy - 27 - i, 2, 1), cx.fillRect(sx + 24 - i * 2, gy - 27 - i, 2, 1);
-  cx.fillStyle = "#4a2a1a"; cx.fillRect(sx - 4, gy - 14, 8, 14);
-  const glow = .7 + .3 * Math.sin(st.t * 2);
-  cx.fillStyle = `rgba(255,214,110,${glow})`; cx.fillRect(sx - 17, gy - 19, 8, 7); cx.fillRect(sx + 9, gy - 19, 8, 7);
-  cx.fillStyle = "#4a2a1a"; cx.fillRect(sx - 14, gy - 19, 1, 7); cx.fillRect(sx + 12, gy - 19, 1, 7);
-  cx.fillStyle = "#6b3a2a"; cx.fillRect(sx + 10, gy - 40, 5, 8);
-  // дим
-  for (let k = 0; k < 3; k++){ const p = (st.t * .6 + k / 3) % 1; cx.fillStyle = `rgba(230,230,240,${.6 * (1 - p)})`; cx.fillRect(sx + 11 + Math.sin(p * 6) * 2, gy - 42 - p * 18, 3, 3); }
-  // поштова скринька з листом
-  cx.fillStyle = "#6b4426"; cx.fillRect(sx + 32, gy - 10, 2, 10);
-  cx.fillStyle = "#d94a4a"; cx.fillRect(sx + 28, gy - 16, 10, 7);
-  if (!st.ended){ cx.fillStyle = "#fff6e8"; cx.fillRect(sx + 30, gy - 19 + Math.round(Math.sin(st.t * 4)), 6, 4); cx.fillStyle = "#d94a4a"; cx.fillRect(sx + 32, gy - 18 + Math.round(Math.sin(st.t * 4)), 2, 1); }
+  house();
 }
 
-/* ============ Частинки ============ */
-function spawnParticles(dt){
-  const m = monthAt(st.cam + W / 2), kind = PAL[m][5];
-  if (!kind) return;
-  const rate = { snow: 40, petal: 10, leaf: 9, rain: 70, firefly: 4, butterfly: 1.2 }[kind];
-  let n = rate * dt; while (n > 0){ if (Math.random() < n) st.parts.push(newPart(kind)); n -= 1; }
-  if (st.parts.length > 260) st.parts.splice(0, st.parts.length - 260);
+/* ================= Персонажі ================= */
+const HEADS = {
+  shortF: ["..HHHH..",".HHHHHH.",".HSSSSH.",".SESSES.",".SSSSSS.","..SSSS.."],
+  longF:  ["..HHHH..",".HHHHHH.","HHSSSSHH","HSESSESH","HSSSSSSH","HHSSSSHH"],
+  shortB: ["..HHHH..",".HHHHHH.",".HHHHHH.",".HHHHHH.",".SHHHHS.","..SSSS.."],
+  longB:  ["..HHHH..",".HHHHHH.","HHHHHHHH","HHHHHHHH","HHHHHHHH","HHHHHHHH"],
+  shortS: ["..HHHH..",".HHHHHH.",".HHHSSS.",".HHSSES.","..SSSSS.","...SSS.."],
+  longS:  ["..HHHH..",".HHHHHH.","HHHHSSS.","HHHSSES.","HHHSSSS.","HHH.SS.."]
+};
+const BODY = [".TTTTTT.", "STTTTTTS", "STTTTTTS", ".TTTTTT."];
+const BODY_S = ["..TTTT..", ".TTTTT..", ".TTSTT..", "..TTTT.."];
+const LEGS = {
+  pants: [["..PPPP..","..P..P..","..B..B.."],["..PPPP..","..P..B..","..B....."],["..PPPP..","..B..P..",".....B.."]],
+  skirt: [[".QQQQQQ.","..S..S..","..B..B.."],[".QQQQQQ.","..S..B..","..B....."],[".QQQQQQ.","..B..S..",".....B.."]]
+};
+function person(x, y, look, fr, face, flip){
+  const long = look.style === "long", k = face === "up" ? "B" : face === "side" ? "S" : "F";
+  const head = HEADS[(long ? "long" : "short") + k];
+  const body = (face === "side" ? BODY_S : BODY).slice();
+  if (long && face === "down") body[0] = "HTTTTTTH";
+  if (long && face === "up"){ body[0] = "HHHHHHHH"; body[1] = "SHHHHHHS"; }
+  if (long && face === "side") body[0] = "HHTTTT..";
+  const skirt = look.bottom === "skirt";
+  const rows = head.concat(body, (skirt ? LEGS.skirt : LEGS.pants)[fr]);
+  const pal = { H: look.hair, S: look.skin, E: "#2b1d3a", T: look.top, P: skirt ? look.top : look.bottom, Q: shade(look.top, .8), B: "#3a2a22" };
+  oval(x + 4, y + rows.length, 4, 1, "rgba(0,0,0,.25)");
+  sprite(rows, x, y, pal, flip);
+  if (look.acc === "glasses" && face === "down"){ R(x + 1, y + 3, 3, 1, "#2b1d3a"); R(x + 5, y + 3, 3, 1, "#2b1d3a"); }
+  if (look.acc === "glasses" && face === "side"){ R(flip ? x + 1 : x + 4, y + 3, 3, 1, "#2b1d3a"); }
+  if (look.acc === "bow"){ R(x + (face === "up" ? 3 : 5) - (flip ? 3 : 0), y - 1, 3, 2, "#ff5a8a"); }
+  if (look.acc === "cap"){ R(x + 1, y - 1, 6, 2, "#d93b3b"); if (face === "down") R(x + 2, y + 1, 6, 1, "#a82a2a"); if (face === "side") R(flip ? x - 1 : x + 5, y + 1, 4, 1, "#a82a2a"); }
+}
+const PETS = {
+  cat: [[".K...K.",".KKKKK.",".KEKEK.","..KNK..",".KKKKK.",".KKKKK.","..K.K.."],[".K...K.",".KKKKK.",".KEKEK.","..KNK..",".KKKKK.",".KKKKK.",".K...K."]],
+  dog: [[".D...D.","DDDDDDD",".DEDED.","..DND..",".DDDDD.",".DDDDD.","..D.D.."],[".D...D.","DDDDDDD",".DEDED.","..DND..",".DDDDD.",".DDDDD.",".D...D."]]
+};
+function pet(x, y, fr){
+  oval(x + 3, y + 7, 3, 1, "rgba(0,0,0,.25)");
+  sprite(PETS[DATA.pet === "dog" ? "dog" : "cat"][fr], x, y, { K: "#6d6a7a", D: "#c08a4a", E: "#2b1d3a", N: "#ff8fb0" });
+}
+
+/* ================= Стан ================= */
+let DATA = null;
+const st = { x: 0, y: Y0, tx: null, ty: null, auto: null, face: "up", flip: false, walkT: 0, moving: false, stuck: 0, t: 0,
+  camX: 0, camY: 0, trail: [], opened: new Set(), notes: new Set(), near: -1, bubble: null, parts: [], fw: [], ended: false };
+let paused = true, thumbs = [];
+
+function trailAt(dist){
+  // точка сліду на відстані dist позаду лідера: так партнер і улюбленець ідуть слідом
+  let acc = 0, px = st.x, py = st.y;
+  for (let k = st.trail.length - 1; k >= 0; k--){
+    const p = st.trail[k], d = Math.hypot(px - p.x, py - p.y);
+    if (acc + d >= dist){ const t = (dist - acc) / d; return { x: px + (p.x - px) * t, y: py + (p.y - py) * t }; }
+    acc += d; px = p.x; py = p.y;
+  }
+  return { x: px, y: py + (dist - acc) };
+}
+
+/* ================= Кадр ================= */
+let last = 0;
+function loop(now){
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; st.t += dt;
+  update(dt); render();
+  requestAnimationFrame(loop);
+}
+function update(dt){
+  let vx = 0, vy = 0, ghost = false;
+  if (!paused){
+    if (keys.l || keys.r || keys.u || keys.d){ vx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); vy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0); st.tx = null; st.auto = null; }
+    else if (st.auto !== null){
+      // автопілот іде стежкою до наступного спогаду
+      ghost = true;
+      const goal = st.auto === 99 ? { x: HOUSE.x + 30, y: HOUSE.y + 30 } : memPos(st.auto);
+      const onPath = Math.abs(st.x - pathX(st.y)) < 4;
+      if (Math.abs(st.y - (goal.y + 12)) > 10){
+        if (!onPath){ vx = pathX(st.y) - st.x; vy = 0; }
+        else { const ny = st.y + Math.sign(goal.y + 12 - st.y) * 4; vx = pathX(ny) - st.x; vy = ny - st.y; }
+      } else { vx = goal.x - st.x; vy = goal.y + 12 - st.y; if (Math.hypot(vx, vy) < 3){ st.auto = null; vx = vy = 0; } }
+    } else if (st.tx !== null){
+      vx = st.tx - st.x; vy = st.ty - st.y;
+      if (Math.hypot(vx, vy) < 2){ st.tx = null; vx = vy = 0; }
+    }
+  }
+  const len = Math.hypot(vx, vy);
+  st.moving = len > 0.01;
+  if (st.moving){
+    const sp = 50 * dt, mx = vx / len * Math.min(sp, len), my = vy / len * Math.min(sp, len);
+    const ox = st.x, oy = st.y;
+    if (ghost || isFree(st.x + mx, st.y)) st.x += mx;
+    if (ghost || isFree(st.x, st.y + my)) st.y += my;
+    const moved = Math.hypot(st.x - ox, st.y - oy);
+    if (moved < sp * .2){ st.stuck += dt; if (st.stuck > .35){ st.tx = null; st.stuck = 0; } } else st.stuck = 0;
+    if (Math.abs(vx) > Math.abs(vy) * 1.2){ st.face = "side"; st.flip = vx < 0; } else st.face = vy < 0 ? "up" : "down";
+    st.walkT += dt * 6;
+    const lp = st.trail[st.trail.length - 1];
+    if (!lp || Math.hypot(lp.x - st.x, lp.y - st.y) > 1.5){ st.trail.push({ x: st.x, y: st.y }); if (st.trail.length > 80) st.trail.shift(); }
+  }
+
+  for (let i = 0; i < 12; i++){
+    if (!DATA.notes[i] || st.notes.has(i)) continue;
+    if (Math.hypot(st.x - pathX(noteY(i)), st.y - noteY(i)) < 9){ st.notes.add(i); st.bubble = { text: DATA.notes[i], t: 3.6 }; music.chime(1); hud(); }
+  }
+  if (st.bubble && (st.bubble.t -= dt) <= 0) st.bubble = null;
+
+  st.near = -1;
+  for (let i = 0; i < 12; i++){ const p = memPos(i); if (Math.hypot(st.x - p.x, st.y - (p.y + 8)) < 26) st.near = i; }
+  if (Math.hypot(st.x - (HOUSE.x + 20), st.y - (HOUSE.y + 26)) < 34) st.near = 99;
+  btnAct.style.display = !paused && st.near >= 0 ? "" : "none";
+  btnAct.textContent = st.near === 99 ? "✉ ЛИСТ" : st.opened.has(st.near) ? "▲ ЩЕ РАЗ" : `▲ ${MONTHS[st.near] || ""}`;
+  btnNext.style.display = !paused && st.near !== 99 ? "" : "none";
+  btnNext.textContent = st.opened.size >= 12 ? "➜ ДО ЛИСТА" : "➜ ДАЛІ";
+
+  const tx = Math.max(0, Math.min(WW - W, st.x - W / 2)), ty = Math.max(0, Math.min(WH - H, st.y - H * .58));
+  st.camX += (tx - st.camX) * Math.min(1, dt * 6); st.camY += (ty - st.camY) * Math.min(1, dt * 6);
+  if (W > WW) st.camX = (WW - W) / 2;
+
+  const kind = SEA[monthAtY(st.y)][5];
+  if (kind){
+    const rate = { snow: 45, petal: 10, leaf: 9, rain: 80, firefly: 5, butterfly: 1.5 }[kind] * (W * H) / 80000;
+    let n = rate * dt; while (n > 0){ if (Math.random() < n) st.parts.push(newPart(kind)); n -= 1; }
+  }
+  for (const p of st.parts){ p.life -= dt; p.ph += dt * 3; p.x += (p.vx + Math.sin(p.ph) * p.wob) * dt; p.y += p.vy * dt; }
+  st.parts = st.parts.filter(p => p.life > 0 && p.y < H + 4).slice(-300);
+  for (const f of st.fw){ f.life -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 16 * dt; }
+  st.fw = st.fw.filter(f => f.life > 0);
 }
 function newPart(k){
-  const p = { k, x: Math.random() * (W + 40) - 20, y: -4, vx: 0, vy: 0, life: 12, ph: Math.random() * 6 };
-  if (k === "snow"){ p.vy = 8 + Math.random() * 10; p.vx = -2 + Math.random() * 4; }
-  if (k === "petal" || k === "leaf"){ p.vy = 10 + Math.random() * 8; p.vx = -6 - Math.random() * 6; p.c = k === "petal" ? "#ffc4dc" : (Math.random() < .5 ? "#e07a2c" : "#e8b83a"); }
-  if (k === "rain"){ p.vy = 140; p.vx = -20; p.life = 2; }
-  if (k === "firefly" || k === "butterfly"){ p.y = groundY() - 10 - Math.random() * 50; p.vx = (Math.random() - .5) * 8; p.life = 7; p.c = k === "butterfly" ? ["#ffd23f","#ff8ab8","#8ad0ff"][Math.random() * 3 | 0] : "#fff28a"; }
+  const p = { k, x: Math.random() * (W + 30) - 15, y: -4, vx: 0, vy: 0, wob: 0, life: 14, ph: Math.random() * 6 };
+  if (k === "snow"){ p.vy = 10 + Math.random() * 10; p.vx = -3 + Math.random() * 6; p.wob = 5; }
+  if (k === "petal" || k === "leaf"){ p.vy = 11 + Math.random() * 8; p.vx = -8 + Math.random() * 4; p.wob = 8; p.c = k === "petal" ? "#ffc4dc" : ["#e07a2c","#e8b83a","#c4561f"][Math.random() * 3 | 0]; }
+  if (k === "rain"){ p.vy = 150; p.vx = -18; p.life = 4; }
+  if (k === "firefly" || k === "butterfly"){ p.y = Math.random() * H; p.vx = (Math.random() - .5) * 10; p.vy = (Math.random() - .5) * 6; p.wob = 10; p.life = 6;
+    p.c = k === "butterfly" ? ["#ffe14a","#ff8ab8","#8ad0ff","#ffffff"][Math.random() * 4 | 0] : "#fff28a"; }
   return p;
 }
-function stepParticles(dt){
+function render(){
+  g = cx;
+  cx.fillStyle = "#24603f"; cx.fillRect(0, 0, W, H);
+  const ox = Math.round(st.camX), oy = Math.round(st.camY);
+  if (ox < 0){ cx.fillStyle = "#2f6b3a"; cx.fillRect(0, 0, W, H); cx.drawImage(map, 0, oy, WW, H, -ox, 0, WW, H); }
+  else cx.drawImage(map, ox, oy, W, H, 0, 0, W, H);
+  const S = (x, y) => [Math.round(x - ox), Math.round(y - oy)];
+
+  { const [x, y] = S(LANDMARKS[7].x + 30, LANDMARKS[7].y + 3); if (y > -20 && y < H + 20){ const f = Math.floor(st.t * 8) % 3;
+      g.fillStyle = `rgba(255,170,60,${.12 + .05 * Math.sin(st.t * 9)})`; g.fillRect(x - 10, y - 8, 21, 16);
+      R(x - 1, y - 1 - f, 3, 3 + f, "#ff8a1f"); R(x, y - 3 - f, 1, 3, "#ffd23f"); R(x - 2, y + 1, 5, 1, "#ff5a1f"); } }
+  { const [x, y] = S(LANDMARKS[11].x, LANDMARKS[11].y + 8); if (y > -60 && y < H + 20){ const c = ["#ff5a5a","#ffd23f","#5ad1ff","#7dff6a"];
+      for (let k = 0; k < 14; k++){ const yy = y - 8 - (k % 7) * 4, xx = x - 10 + ((k * 5) % 21) * (1 - (k % 7) / 9); R(xx, yy, 1, 1, c[(k + Math.floor(st.t * 3)) % 4]); }
+      R(x - 1, y - 39, 3, 3, "#ffd23f"); } }
+  { const [x, y] = S(LANDMARKS[6].x + 8, LANDMARKS[6].y - 3); if (y > -30 && y < H + 30) for (let k = 0; k < 5; k++){ const p = (st.t * .4 + k / 5) % 1; g.fillStyle = `rgba(255,255,255,${.6 * Math.sin(p * Math.PI)})`; g.fillRect(x - 24 + k * 11, Math.round(y - 8 + p * 16), 3, 1); } }
+  for (let i = 0; i < 12; i++){ const p = memPos(i), [lx, ly] = S(p.x + memSide(i) * 18, p.y - 16); if (ly > -10 && ly < H + 10) R(lx, ly, 1, 1, "#ffe9a0"); }
+
+  for (let i = 0; i < 12; i++){
+    if (!DATA.notes[i] || st.notes.has(i)) continue;
+    const [x, y] = S(pathX(noteY(i)) - 3, noteY(i) - 3 + Math.round(Math.sin(st.t * 4 + i)));
+    if (y < -10 || y > H + 10) continue;
+    R(x - 1, y - 1, 9, 7, "rgba(255,240,180,.35)"); R(x, y, 7, 5, "#fff6e8"); R(x, y, 7, 1, "#d6c7a8"); R(x + 1, y + 1, 1, 1, "#d6c7a8"); R(x + 5, y + 1, 1, 1, "#d6c7a8"); R(x + 2, y + 2, 3, 1, "#d6c7a8"); R(x + 3, y + 3, 1, 1, "#e0475a");
+  }
+
+  // усе, що стоїть, малюємо за y (щоб герої заходили за рамки й поверх них)
+  const draws = [];
+  for (let i = 0; i < 12; i++){ const p = memPos(i); draws.push({ y: p.y, f: () => frame(i) }); }
+  const lead = { x: st.x, y: st.y }, mate = trailAt(9), petP = trailAt(19);
+  const fr = st.moving ? 1 + (Math.floor(st.walkT) % 2) : 0, fr2 = st.moving ? 1 + ((Math.floor(st.walkT) + 1) % 2) : 0;
+  const face2 = st.face, flip2 = st.flip;
+  draws.push({ y: mate.y, f: () => { const [x, y] = S(mate.x, mate.y); person(x - 4, y - 16 + (fr2 === 1 ? -1 : 0), DATA.look[1], fr2, face2, flip2); } });
+  draws.push({ y: lead.y + .1, f: () => { const [x, y] = S(lead.x, lead.y); person(x - 4, y - 16 + (fr === 1 ? -1 : 0), DATA.look[0], fr, st.face, st.flip); } });
+  if (DATA.pet) draws.push({ y: petP.y, f: () => { const [x, y] = S(petP.x, petP.y); pet(x - 3, y - 7, st.moving ? Math.floor(st.walkT * 1.5) % 2 : 0); } });
+  draws.sort((a, b) => a.y - b.y).forEach(d => d.f());
+
+  const [hx, hy] = S((lead.x + mate.x) / 2, Math.min(lead.y, mate.y) - 16);
+  if (!st.moving && !paused && Math.sin(st.t * 1.2) > .3) sprite(HEART, hx - 3, hy - 10 + Math.round(Math.sin(st.t * 3)), { X: "#ff7aa8" });
+
+  { const [x, y] = S(HOUSE.x + 38, HOUSE.y - 4 + Math.round(Math.sin(st.t * 4)));
+    if (!st.ended){ R(x, y, 7, 5, "#fff6e8"); R(x + 3, y + 2, 1, 1, "#e0475a"); }
+    if (DATA.letterLocked){ R(x + 1, y - 6, 5, 4, "#ffcc4d"); R(x + 2, y - 8, 3, 2, "#2b1d3a"); }
+    const [cx2, cy2] = S(HOUSE.x + 16, HOUSE.y - 28);
+    for (let k = 0; k < 3; k++){ const p = (st.t * .5 + k / 3) % 1; g.fillStyle = `rgba(235,235,245,${.6 * (1 - p)})`; g.fillRect(Math.round(cx2 + Math.sin(p * 6) * 2), Math.round(cy2 - p * 18), 3, 3); }
+    const [wx, wy] = S(HOUSE.x, HOUSE.y); g.fillStyle = `rgba(255,214,110,${.75 + .25 * Math.sin(st.t * 2)})`; g.fillRect(wx - 22, wy + 4, 9, 7); g.fillRect(wx + 13, wy + 4, 9, 7);
+    R(wx - 18, wy + 4, 1, 7, "#6b3a2a"); R(wx + 17, wy + 4, 1, 7, "#6b3a2a"); }
+
+  // куди йти (позначка цілі)
+  if (st.tx !== null){ const [x, y] = S(st.tx, st.ty); g.fillStyle = "rgba(255,255,255,.7)"; const k = Math.floor(st.t * 6) % 2; g.fillRect(x - 3 - k, y, 2, 1); g.fillRect(x + 2 + k, y, 2, 1); g.fillRect(x, y - 2 - k, 1, 2); g.fillRect(x, y + 2 + k, 1, 2); }
+
   for (const p of st.parts){
-    p.life -= dt; p.ph += dt * 3;
-    if (p.k === "snow") p.x += (p.vx + Math.sin(p.ph) * 4) * dt;
-    else if (p.k === "firefly" || p.k === "butterfly"){ p.x += (p.vx + Math.sin(p.ph) * 10) * dt; p.y += Math.cos(p.ph * 1.3) * 8 * dt; }
-    else p.x += (p.vx + Math.sin(p.ph) * 6) * dt;
-    if (p.k !== "firefly" && p.k !== "butterfly") p.y += p.vy * dt;
+    if (p.k === "snow") R(p.x, p.y, 1, 1, "#ffffff");
+    else if (p.k === "rain") R(p.x, p.y, 1, 3, "rgba(190,210,235,.7)");
+    else if (p.k === "firefly"){ g.fillStyle = `rgba(255,242,138,${.35 + .65 * Math.abs(Math.sin(p.ph))})`; g.fillRect(p.x | 0, p.y | 0, 1, 1); }
+    else if (p.k === "butterfly") R(p.x, p.y, Math.sin(p.ph * 4) > 0 ? 3 : 1, 2, p.c);
+    else R(p.x, p.y, 2, 1, p.c);
   }
-  st.parts = st.parts.filter(p => p.life > 0 && p.y < groundY() + 2);
-}
-function drawParticles(){
-  for (const p of st.parts){
-    if (p.k === "snow"){ cx.fillStyle = "#fff"; cx.fillRect(p.x|0, p.y|0, 1, 1); }
-    else if (p.k === "rain"){ cx.fillStyle = "rgba(200,215,235,.7)"; cx.fillRect(p.x|0, p.y|0, 1, 3); }
-    else if (p.k === "firefly"){ cx.fillStyle = `rgba(255,242,138,${.4 + .6 * Math.abs(Math.sin(p.ph))})`; cx.fillRect(p.x|0, p.y|0, 1, 1); }
-    else if (p.k === "butterfly"){ cx.fillStyle = p.c; const f = Math.sin(p.ph * 4) > 0; cx.fillRect(p.x|0, p.y|0, f ? 3 : 1, 2); }
-    else { cx.fillStyle = p.c; cx.fillRect(p.x|0, p.y|0, 2, 1); }
-  }
-  for (const f of st.fireworks){ cx.fillStyle = f.c; cx.fillRect(f.x|0, f.y|0, 1, 1); }
-}
-function boom(){
-  const cols = ["#ff6f9a","#ffd23f","#7ad0ff","#9dff7a","#ffffff"];
-  for (let b = 0; b < 5; b++){
-    const ox = W * (.2 + Math.random() * .6), oy = groundY() * (.2 + Math.random() * .3), c = cols[b % 5];
-    setTimeout(() => { for (let i = 0; i < 40; i++){ const a = i / 40 * Math.PI * 2, s = 20 + Math.random() * 25;
-      st.fireworks.push({ x: ox, y: oy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.6, c }); } }, b * 450);
-  }
-}
+  const m = monthAtY(st.y);
+  if (m === 0 || m === 11){ g.fillStyle = "rgba(30,40,90,.16)"; g.fillRect(0, 0, W, H); }
+  if (m === 7){ g.fillStyle = "rgba(255,140,60,.08)"; g.fillRect(0, 0, W, H); }
+  for (const f of st.fw) R(f.x, f.y, 1, 1, f.c);
 
-/* ============ Цикл ============ */
-let last = performance.now();
-function frame(now){
-  const dt = Math.min(.05, (now - last) / 1000); last = now; st.t += dt;
-  if (!paused){
-    const want = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
-    st.vx += (want * 70 - st.vx) * Math.min(1, dt * 8);
-    st.x = Math.max(START - 120, Math.min(HOUSE_X - 30, st.x + st.vx * dt));
-    if (Math.abs(st.vx) > 3){ st.walkT += dt * Math.abs(st.vx) / 9; st.dir = st.vx > 0 ? 1 : -1; }
+  if (st.bubble){
+    g.font = "8px 'Press Start 2P'";
+    const words = st.bubble.text.split(" "), lines = []; let line = "";
+    for (const w of words){ const t = line ? line + " " + w : w; if (g.measureText(t).width > Math.min(150, W - 24) && line){ lines.push(line); line = w; } else line = t; }
+    lines.push(line);
+    const bw = Math.ceil(Math.max(...lines.map(l => g.measureText(l).width))) + 10, bh = lines.length * 11 + 7;
+    const bx = Math.round(Math.max(4, Math.min(W - bw - 4, hx - bw / 2))), by = Math.round(hy - 8 - bh);
+    R(bx - 1, by - 1, bw + 2, bh + 2, "#2b1d3a"); R(bx, by, bw, bh, "#fff6e8"); R(hx - 1, by + bh + 1, 3, 2, "#2b1d3a"); R(hx, by + bh, 1, 2, "#fff6e8");
+    g.fillStyle = "#2b1d3a"; g.textBaseline = "top"; lines.forEach((l, k) => g.fillText(l, bx + 5, by + 5 + k * 11));
   }
-  // улюбленець біжить слідом
-  const petTarget = st.x - st.dir * 14 - (st.dir > 0 ? 6 : -14);
-  st.petX += (petTarget - st.petX) * Math.min(1, dt * 3);
-  st.cam += ((st.x - W * .4) - st.cam) * Math.min(1, dt * 5);
-  st.cam = Math.max(0, Math.min(WORLD - W, st.cam));
 
-  // найближчий спогад
-  st.near = -1;
-  for (let i = 0; i < 12; i++) if (Math.abs(st.x + 8 - memX(i)) < 22) st.near = i;
-  if (st.x + 8 > HOUSE_X - 50) st.near = 99;
-  actBtn.style.display = (!paused && st.near >= 0) ? "block" : "none";
-  actBtn.textContent = st.near === 99 ? "✉ ПРОЧИТАТИ ЛИСТ" : (st.near >= 0 && st.opened.has(st.near) ? "▲ ЩЕ РАЗ" : "▲ ВІДКРИТИ");
-
-  spawnParticles(dt); stepParticles(dt);
-  for (const f of st.fireworks){ f.life -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 18 * dt; }
-  st.fireworks = st.fireworks.filter(f => f.life > 0);
-
-  // малюємо
-  drawSky(); drawHills();
-  const gy = groundY();
-  for (const tr of trees){
-    const sx = Math.round(tr.x - st.cam * .85 - 10); if (sx < -20 || sx > W + 20) continue;
-    drawTree(sx, gy - 3, PAL[monthAt(tr.x - st.cam * .85 + st.cam)][4], tr.s * .8, tr.v);
+  function frame(i){
+    const p = memPos(i), [x, y] = S(p.x, p.y); if (y < -40 || y > H + 30) return;
+    const op = st.opened.has(i), bob = op ? 0 : Math.round(Math.sin(st.t * 3 + i));
+    R(x - 8, y - 2, 2, 8, "#6b4426"); R(x + 7, y - 2, 2, 8, "#6b4426");
+    const fw = 18, fh = 22, fx = x - 9, fy = y - fh - 2 + bob;
+    if (!op){ g.fillStyle = `rgba(255,220,120,${.2 + .12 * Math.sin(st.t * 4)})`; g.fillRect(fx - 4, fy - 4, fw + 8, fh + 8); }
+    R(fx - 2, fy - 2, fw + 4, fh + 4, "#3d2616"); R(fx - 1, fy - 1, fw + 2, fh + 2, "#e8c27a");
+    const im = thumbs[i];
+    if (im && im.complete && im.naturalWidth) g.drawImage(im, fx, fy, fw, fh); else R(fx, fy, fw, fh, "#4a3a66");
+    if (!op){ g.fillStyle = "rgba(43,29,58,.6)"; g.fillRect(fx, fy, fw, fh); sprite(HEART, fx + 5, fy + 8 + Math.round(Math.sin(st.t * 5)), { X: "#ff7aa8" }); }
+    if (st.near === i){ const ay = fy - 9 + Math.round(Math.sin(st.t * 6)); R(x - 2, ay, 5, 1, "#fff6e8"); R(x - 1, ay + 1, 3, 1, "#fff6e8"); R(x, ay + 2, 1, 1, "#fff6e8"); }
   }
-  drawGround();
-  for (let i = 0; i < 12; i++){ drawSign(i); drawMemory(i); }
-  drawHouse();
-  for (const bu of bushes){
-    const sx = Math.round(bu.x - st.cam); if (sx < -10 || sx > W + 10) continue;
-    const m = monthAt(bu.x); if (PAL[m][3] === "#ffffff") continue;
-    cx.fillStyle = shade(PAL[m][3], .8); cx.fillRect(sx, gy - 2, 5, 2); cx.fillRect(sx + 1, gy - 3, 3, 1);
-    if (m >= 3 && m <= 5 && bu.v > .5){ cx.fillStyle = bu.v > .75 ? "#ffe14a" : "#ff8ab8"; cx.fillRect(sx + 2, gy - 4, 1, 1); }
-  }
-  const walking = Math.abs(st.vx) > 3, fr = walking ? (Math.floor(st.walkT) % 2) : 0;
-  const bob = walking && fr ? -1 : 0;
-  const px = Math.round(st.x - st.cam), flip = st.dir < 0;
-  if (DATA.pet) drawPet(st.petX - st.cam, gy + 4, walking ? fr : 0, st.petX > st.x);
-  // двоє тримаються за руки: перший трохи попереду
-  const a = flip ? 1 : 0, b = 1 - a;
-  drawPerson(px + (flip ? 7 : 0), gy + 5 + bob, DATA.look[b], fr, flip);
-  drawPerson(px + (flip ? 0 : 7), gy + 5 + (walking && !fr ? -1 : 0), DATA.look[a], 1 - fr === 1 && walking ? 1 : 0, flip);
-  if (!walking && !paused){ const hy = gy - 24 + Math.round(Math.sin(st.t * 3) * 2); if (Math.sin(st.t * 1.3) > .2) pxHeart(px + 4, hy, "#ff6f9a"); }
-  drawParticles();
-  // віньєтка-підказка на старті
-  if (st.x < START - 40 && !paused){
-    cx.font = "8px 'Press Start 2P'"; cx.fillStyle = "#fff6e8"; cx.textBaseline = "top";
-    const s = "ВПЕРЕД →"; const w = cx.measureText(s).width;
-    if (Math.sin(st.t * 4) > -.3) cx.fillText(s, Math.round(W / 2 - w / 2), Math.round(gy * .45));
-  }
-  requestAnimationFrame(frame);
 }
 
-/* ============ Керування ============ */
-const actBtn = document.getElementById("act");
+/* ================= Керування ================= */
+const keys = { l: false, r: false, u: false, d: false };
+const btnAct = document.getElementById("btnAct"), btnNext = document.getElementById("btnNext");
+const KM = { ArrowUp: "u", w: "u", "ц": "u", ArrowDown: "d", s: "d", "і": "d", "ы": "d", ArrowLeft: "l", a: "l", "ф": "l", ArrowRight: "r", d: "r", "в": "r" };
 addEventListener("keydown", e => {
-  if (e.key === "ArrowRight" || e.key === "d" || e.key === "в") keys.r = true;
-  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "ф") keys.l = true;
-  if ((e.key === " " || e.key === "Enter" || e.key === "ArrowUp" || e.key === "e") && !paused && st.near >= 0){ e.preventDefault(); act(); }
-  else if ((e.key === "Escape" || e.key === "Enter" || e.key === " ") && paused && !document.getElementById("ovTitle").classList.contains("show")){ e.preventDefault(); closeAll(); }
+  const k = KM[e.key]; if (k){ keys[k] = true; hideTip(); }
+  if ((e.key === " " || e.key === "Enter") && !paused && st.near >= 0){ e.preventDefault(); act(); }
+  else if (e.key === "Escape" && paused) closeAll();
 });
-addEventListener("keyup", e => {
-  if (e.key === "ArrowRight" || e.key === "d" || e.key === "в") keys.r = false;
-  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "ф") keys.l = false;
-});
-function hold(el, k){
-  const on = e => { e.preventDefault(); keys[k] = true; el.classList.add("on"); };
-  const off = e => { keys[k] = false; el.classList.remove("on"); };
-  el.addEventListener("pointerdown", on); el.addEventListener("pointerup", off);
-  el.addEventListener("pointercancel", off); el.addEventListener("pointerleave", off);
-}
-hold(document.getElementById("padL"), "l"); hold(document.getElementById("padR"), "r");
-actBtn.addEventListener("click", act);
+addEventListener("keyup", e => { const k = KM[e.key]; if (k) keys[k] = false; });
+let holding = false;
+function aim(e){ st.tx = Math.max(6, Math.min(WW - 6, e.clientX / SC + st.camX)); st.ty = Math.max(YEND - 50, Math.min(WH - 16, e.clientY / SC + st.camY + 6)); st.auto = null; st.stuck = 0; }
+cv.addEventListener("pointerdown", e => { if (paused) return; holding = true; aim(e); hideTip(); });
+cv.addEventListener("pointermove", e => { if (holding && !paused) aim(e); });
+addEventListener("pointerup", () => { holding = false; });
+btnNext.onclick = () => {
+  hideTip(); st.tx = null;
+  let best = -1;
+  for (let i = 0; i < 12; i++) if (!st.opened.has(i)){ best = i; break; }
+  st.auto = best < 0 ? 99 : best;
+};
+btnAct.onclick = act;
+function hideTip(){ document.getElementById("tip").style.opacity = 0; }
+setTimeout(hideTip, 9000);
 
-/* ============ Вікна ============ */
-const ovMem = document.getElementById("ovMem"), ovLetter = document.getElementById("ovLetter");
-let photoIdx = 0, curMem = 0, audio = null;
-function act(){
-  if (st.near === 99) return openLetter();
-  if (st.near >= 0) openMemory(st.near);
-}
+/* ================= Вікна ================= */
+const $ = id => document.getElementById(id);
+let photoIdx = 0, cur = 0, audio = null;
+const isVid = s => /\.(mp4|webm|mov)(\?|$)/i.test(s);
+function hud(){ $("hudH").textContent = `♥ ${st.opened.size}/12`; const n = DATA.notes.filter(Boolean).length; $("hudN").textContent = `✉ ${st.notes.size}/${n}`; $("hudN").style.display = n ? "" : "none"; }
+function act(){ if (st.near === 99) return openLetter(); if (st.near >= 0) openMemory(st.near); }
+function stop(){ paused = true; for (const k in keys) keys[k] = false; st.tx = null; st.auto = null; }
 function openMemory(i){
-  paused = true; keys.l = keys.r = false; curMem = i; photoIdx = 0;
+  stop(); cur = i;
   const m = DATA.months[i];
-  document.getElementById("mTitle").textContent = `${MONTHS[i]} ${DATA.year}`;
-  document.getElementById("mText").textContent = m.text || "";
-  const vb = document.getElementById("mVoice");
-  vb.style.display = m.voice ? "" : "none"; vb.classList.remove("playing"); vb.textContent = "▶ ГОЛОСОВЕ";
-  renderPhoto();
-  ovMem.classList.add("show");
-  if (!st.opened.has(i)){ st.opened.add(i); chime(); }
-  document.getElementById("hudHearts").textContent = `♥ ${st.opened.size}/12`;
+  if (!st.opened.has(i)) return game(i);
+  showMemory(i);
+}
+function showMemory(i){
+  const m = DATA.months[i]; photoIdx = 0;
+  $("mT").textContent = `${MONTHS[i]} ${DATA.year}`; $("mText").textContent = m.text || "";
+  const vb = $("mVoice"); vb.style.display = m.voice ? "" : "none"; vb.classList.remove("playing"); vb.textContent = "▶ ГОЛОСОВЕ";
+  renderPhoto(); $("ovMem").classList.add("show");
+  if (!st.opened.has(i)){ st.opened.add(i); music.chime(0); hud(); }
 }
 function renderPhoto(){
-  const m = DATA.months[curMem], box = document.getElementById("mPh");
-  const list = m.photos || []; box.innerHTML = "";
-  box.style.display = list.length ? "" : "none";
+  const list = DATA.months[cur].photos || [], box = $("mPh"); box.innerHTML = ""; box.style.display = list.length ? "" : "none";
   if (!list.length) return;
   const src = list[photoIdx];
-  const el = /\.(mp4|webm|mov)(\?|$)/i.test(src) ? Object.assign(document.createElement("video"), { src, controls: true, playsInline: true }) : Object.assign(new Image(), { src, alt: "" });
-  box.appendChild(el);
+  box.appendChild(isVid(src) ? Object.assign(document.createElement("video"), { src, controls: true, playsInline: true }) : Object.assign(new Image(), { src, alt: "" }));
   if (list.length > 1){
     const p = Object.assign(document.createElement("button"), { className: "nav p", textContent: "◀" });
     const n = Object.assign(document.createElement("button"), { className: "nav n", textContent: "▶" });
-    p.onclick = () => { photoIdx = (photoIdx - 1 + list.length) % list.length; renderPhoto(); };
+    p.onclick = () => { photoIdx = (photoIdx + list.length - 1) % list.length; renderPhoto(); };
     n.onclick = () => { photoIdx = (photoIdx + 1) % list.length; renderPhoto(); };
-    const c = Object.assign(document.createElement("div"), { className: "cnt px", textContent: `${photoIdx + 1}/${list.length}` });
-    box.append(p, n, c);
+    box.append(p, n, Object.assign(document.createElement("div"), { className: "cnt px", textContent: `${photoIdx + 1}/${list.length}` }));
   }
 }
-document.getElementById("mVoice").onclick = function(){
-  const m = DATA.months[curMem]; if (!m.voice) return;
+/* ---------- міні-ігри перед спогадом ---------- */
+const GAMES = ["scratch", "puzzle", "pairs", "catch"];
+function game(i){
+  const m = DATA.months[i], photo = (m.photos || []).find(p => !isVid(p));
+  let kind = GAMES[i % 4];
+  if (!photo && (kind === "scratch" || kind === "puzzle")) kind = i % 2 ? "pairs" : "catch";
+  const box = $("pzBox"); box.innerHTML = ""; box.onclick = null; $("pzC").textContent = "";
+  let done = false, cleanup = () => {};
+  const finish = () => { if (done) return; done = true; cleanup(); music.chime(1); setTimeout(() => { $("ovPz").classList.remove("show"); showMemory(i); }, 650); };
+  $("pzSkip").onclick = () => { done = true; cleanup(); $("ovPz").classList.remove("show"); showMemory(i); };
+  $("ovPz").classList.add("show");
+  if (kind === "scratch"){
+    $("pzT").textContent = `${MONTHS[i]}: СТИРАЧКА`; $("pzH").textContent = "Зітри пальцем покриття, щоб побачити спогад.";
+    const wrap = document.createElement("div"); wrap.className = "scr";
+    const img = new Image(); img.src = photo; img.alt = "";
+    const c = document.createElement("canvas"); wrap.append(img, c); box.appendChild(wrap);
+    const r = wrap.getBoundingClientRect(); c.width = Math.round(r.width); c.height = Math.round(r.height);
+    const x = c.getContext("2d");
+    // покриття: рожево-золоті смужки з сердечками
+    for (let k = 0; k < c.height; k += 8){ x.fillStyle = (k / 8) % 2 ? "#f2b8cc" : "#e9a3bb"; x.fillRect(0, k, c.width, 8); }
+    x.font = "28px serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    for (let yy = 30; yy < c.height; yy += 60) for (let xx = 30 + ((yy / 60) % 2) * 30; xx < c.width; xx += 60) x.fillText("♥", xx, yy);
+    x.fillStyle = "#2b1d3a"; x.font = "12px 'Press Start 2P'"; x.fillText("ЗІТРИ МЕНЕ", c.width / 2, c.height / 2);
+    x.globalCompositeOperation = "destination-out"; x.lineCap = "round"; x.lineJoin = "round"; x.lineWidth = Math.max(28, c.width / 9);
+    let drawing = false, lx = 0, ly = 0, n = 0;
+    const pos = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * c.width / b.width, (e.clientY - b.top) * c.height / b.height]; };
+    const check = () => {
+      const d = x.getImageData(0, 0, c.width, c.height).data; let clear = 0, tot = 0;
+      for (let k = 3; k < d.length; k += 4 * 37){ tot++; if (d[k] < 40) clear++; }
+      const pct = Math.round(clear / tot * 100); $("pzC").textContent = `${Math.min(100, Math.round(pct / .6))}%`;
+      if (pct > 60){ c.style.transition = "opacity .5s"; c.style.opacity = 0; finish(); }
+    };
+    c.onpointerdown = e => { drawing = true; [lx, ly] = pos(e); x.beginPath(); x.arc(lx, ly, x.lineWidth / 2, 0, 7); x.fill(); c.setPointerCapture(e.pointerId); };
+    c.onpointermove = e => { if (!drawing) return; const [nx, ny] = pos(e); x.beginPath(); x.moveTo(lx, ly); x.lineTo(nx, ny); x.stroke(); lx = nx; ly = ny; if (++n % 6 === 0){ music.click(); check(); } };
+    c.onpointerup = () => { drawing = false; check(); };
+    return;
+  }
+  if (kind === "puzzle"){
+    $("pzT").textContent = `${MONTHS[i]}: ПАЗЛ`; $("pzH").textContent = "Торкнись двох шматочків, щоб поміняти їх місцями.";
+    const grid = document.createElement("div"); grid.className = "pz"; box.appendChild(grid);
+    const order = [...Array(9).keys()];
+    do { for (let k = 8; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; } } while (order.every((v, k) => v === k));
+    let sel = -1;
+    const draw = () => {
+      grid.innerHTML = "";
+      order.forEach((v, k) => {
+        const d = document.createElement("div"); d.dataset.k = k; if (k === sel) d.className = "sel";
+        d.style.backgroundImage = `url("${photo}")`; d.style.backgroundPosition = `${(v % 3) * 50}% ${Math.floor(v / 3) * 50}%`;
+        grid.appendChild(d);
+      });
+      $("pzC").textContent = `${order.filter((v, k) => v === k).length}/9`;
+    };
+    grid.onclick = e => {
+      const k = Number(e.target.dataset.k); if (Number.isNaN(k) || done) return;
+      if (sel < 0){ sel = k; draw(); return; }
+      [order[sel], order[k]] = [order[k], order[sel]]; sel = -1; music.click(); draw();
+      if (order.every((v, j) => v === j)){ grid.classList.add("done"); finish(); }
+    };
+    draw(); return;
+  }
+  if (kind === "pairs"){
+    $("pzT").textContent = `${MONTHS[i]}: ЗНАЙДИ ПАРИ`; $("pzH").textContent = "Відкривай картки по дві і знаходь однакові.";
+    const sets = [["❄️","⛄","🧣","☕","🎿","🧤"],["💌","🌹","🍫","💍","🧸","💋"],["🌱","🌷","🐝","🌧️","🐣","🪴"],["🌸","🍦","🦋","🌼","🐞","🌈"],["🧺","🚲","🍓","🌳","🐦","🍉"],["🌻","🌞","🍒","🐌","🍋","👒"],
+      ["🏖️","🌊","🐚","🍹","⛱️","🦀"],["🔥","⛺","🌙","🎸","🌠","🦉"],["🍎","📚","🍐","🍯","🦔","🍄"],["🎃","🍂","☕","🕯️","🦇","🍁"],["☔","🧦","🍵","🎬","🐈","🫖"],["🎄","🎁","⭐","🍪","🦌","🔔"]];
+    const deck = [...sets[i], ...sets[i]];
+    for (let k = deck.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [deck[k], deck[j]] = [deck[j], deck[k]]; }
+    const grid = document.createElement("div"); grid.className = "pairs"; box.appendChild(grid);
+    let open = [], found = 0, lock = false, moves = 0;
+    deck.forEach((e, k) => {
+      const b = document.createElement("button"); b.textContent = e;
+      b.onclick = () => {
+        if (lock || b.classList.contains("up") || b.classList.contains("ok")) return;
+        b.classList.add("up"); open.push(b); music.click();
+        if (open.length === 2){
+          moves++; $("pzC").textContent = `ХОДІВ: ${moves}`;
+          const [a, c] = open; open = [];
+          if (a.textContent === c.textContent){ a.classList.add("ok"); c.classList.add("ok"); found++; if (found === 6) finish(); }
+          else { lock = true; setTimeout(() => { a.classList.remove("up"); c.classList.remove("up"); lock = false; }, 650); }
+        }
+      };
+      grid.appendChild(b);
+    });
+    return;
+  }
+  // «злови сердечка»: торкайся сердечок, поки вони не впали
+  $("pzT").textContent = `${MONTHS[i]}: ЛОВИ СЕРДЕЧКА`; $("pzH").textContent = "Торкайся сердечок, поки вони летять. Треба зловити 12.";
+  const area = document.createElement("div"); area.className = "catch"; box.appendChild(area);
+  let caught = 0, alive = [], raf = 0, spawnT = 0, lastT = performance.now();
+  const emo = ["💗","💖","💘","❤️","💝"];
+  const tickC = now => {
+    const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; spawnT -= dt;
+    const ah = area.clientHeight, aw = area.clientWidth;
+    if (spawnT <= 0){ spawnT = .55 + Math.random() * .35;
+      const el = document.createElement("i"); el.textContent = emo[Math.random() * emo.length | 0];
+      const h = { el, x: Math.random() * (aw - 44), y: -40, v: 70 + Math.random() * 60 + caught * 4, w: Math.random() * 6 };
+      el.onpointerdown = ev => { ev.preventDefault(); if (h.dead) return; h.dead = true; caught++; music.click(); el.textContent = "✨"; setTimeout(() => el.remove(), 250);
+        $("pzC").textContent = `${caught}/12`; if (caught >= 12) finish(); };
+      area.appendChild(el); alive.push(h); }
+    for (const h of alive){ if (h.dead) continue; h.y += h.v * dt; h.w += dt * 3; h.el.style.transform = `translate(${h.x + Math.sin(h.w) * 10}px,${h.y}px)`; if (h.y > ah){ h.dead = true; h.el.remove(); } }
+    alive = alive.filter(h => !h.dead || h.el.isConnected);
+    raf = requestAnimationFrame(tickC);
+  };
+  $("pzC").textContent = "0/12";
+  raf = requestAnimationFrame(tickC);
+  cleanup = () => cancelAnimationFrame(raf);
+}
+$("mVoice").onclick = function(){
+  const m = DATA.months[cur]; if (!m.voice) return;
   if (audio && !audio.paused){ audio.pause(); this.classList.remove("playing"); this.textContent = "▶ ГОЛОСОВЕ"; music.duck(false); return; }
-  audio = new Audio(m.voice); audio.play(); music.duck(true);
+  audio = new Audio(m.voice); audio.play().catch(() => {}); music.duck(true);
   this.classList.add("playing"); this.textContent = "❚❚ ПАУЗА";
   audio.onended = () => { this.classList.remove("playing"); this.textContent = "▶ ГОЛОСОВЕ"; music.duck(false); };
 };
-let typer = null;
+let typer = null, cdTimer = null;
 function openLetter(){
-  paused = true; keys.l = keys.r = false;
-  const el = document.getElementById("lText"); el.textContent = "";
-  ovLetter.classList.add("show");
-  const full = DATA.letter || ""; let k = 0; clearInterval(typer);
+  stop();
+  const body = $("lBody"); body.innerHTML = ""; $("ovLetter").classList.add("show");
+  clearInterval(typer); clearInterval(cdTimer);
+  if (DATA.letterLocked && DATA.unlockAt){
+    const until = new Date(DATA.unlockAt).getTime();
+    body.innerHTML = `<p>Лист відкриється в особливий момент.</p><div class="cd" id="cd"></div><p class="muted">Повертайся сюди, коли час настане ♥</p>`;
+    const tick = () => {
+      const s = Math.max(0, Math.floor((until - Date.now()) / 1000));
+      const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60;
+      $("cd").textContent = `${d ? d + "д " : ""}${String(h).padStart(2, "0")}:${String(mi).padStart(2, "0")}:${String(se).padStart(2, "0")}`;
+      if (s <= 0){ clearInterval(cdTimer); location.reload(); }
+    };
+    tick(); cdTimer = setInterval(tick, 1000); return;
+  }
+  const el = document.createElement("div"); el.className = "letter"; body.appendChild(el);
+  const full = DATA.letter || ""; let k = 0;
   typer = setInterval(() => {
     k += 2; el.textContent = full.slice(0, k);
-    if (k >= full.length){ clearInterval(typer); const s = document.createElement("span"); s.className = "sig"; s.textContent = DATA.from || ""; el.appendChild(s); }
-  }, 28);
-  if (!st.ended){ st.ended = true; setTimeout(boom, 300); }
+    if (k >= full.length){ clearInterval(typer); el.appendChild(Object.assign(document.createElement("span"), { className: "sig", textContent: DATA.from || "" })); }
+  }, 30);
+  if (!st.ended){ st.ended = true; setTimeout(boom, 300); music.fanfare(); }
+}
+function boom(){
+  const cols = ["#ff7aa8","#ffd23f","#7ad0ff","#9dff7a","#ffffff"];
+  for (let b = 0; b < 6; b++) setTimeout(() => {
+    const ox = W * (.15 + Math.random() * .7), oy = H * (.12 + Math.random() * .3), c = cols[b % 5];
+    for (let i = 0; i < 44; i++){ const a = i / 44 * Math.PI * 2, s = 18 + Math.random() * 24; st.fw.push({ x: ox, y: oy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.8, c }); }
+  }, b * 420);
 }
 function closeAll(){
   if (audio){ audio.pause(); music.duck(false); }
-  clearInterval(typer);
-  ovMem.classList.remove("show"); ovLetter.classList.remove("show"); paused = false;
+  clearInterval(typer); clearInterval(cdTimer);
+  ["ovMem","ovLetter","ovPz"].forEach(id => $(id).classList.remove("show")); paused = false;
 }
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeAll));
-document.getElementById("again").onclick = () => { closeAll(); st.x = START - 90; st.cam = 0; st.petX = START - 110; };
+$("again").onclick = () => { closeAll(); st.x = pathX(Y0); st.y = Y0; st.trail = []; };
 
-/* ============ Музика (власна 8-біт мелодія, WebAudio) ============ */
+/* ================= Музика: власна 8-біт мелодія ================= */
 const music = (() => {
-  let ac = null, gain = null, on = true, timer = null, step = 0;
-  // м'яка колискова: I–V–vi–IV у до мажорі, арпеджіо + мелодія
-  const chords = [[60,64,67],[55,59,62],[57,60,64],[53,57,60]];
-  const mel = [72,71,72,76, 74,72,71,67, 69,71,72,74, 72,69,67,null];
+  let ac = null, out = null, on = true, step = 0;
+  const chords = [[60,64,67],[57,60,64],[53,57,60],[55,59,62]];
+  const mel = [76,null,74,72, 74,null,72,69, 72,null,69,67, 69,71,72,null];
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
-  function note(freq, t, len, type, vol){
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
-    o.connect(g); g.connect(gain); o.start(t); o.stop(t + len + .02);
+  function note(f, t, len, type, vol){
+    const o = ac.createOscillator(), gn = ac.createGain(); o.type = type; o.frequency.value = f;
+    gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(gn); gn.connect(out); o.start(t); o.stop(t + len + .02);
   }
-  function tick(){
-    const t = ac.currentTime + .05, ch = chords[Math.floor(step / 4) % 4];
-    note(hz(ch[step % 3] - 12), t, .3, "triangle", .5);
-    const m = mel[step % 16]; if (m) note(hz(m), t, .28, "square", .12);
-    step++;
-  }
+  function tick(){ const t = ac.currentTime + .05, ch = chords[Math.floor(step / 4) % 4];
+    note(hz(ch[step % 3] - 12), t, .32, "triangle", .5); const m = mel[step % 16]; if (m) note(hz(m), t, .3, "square", .1); step++; }
   return {
-    start(){ if (ac) return; ac = new (window.AudioContext || window.webkitAudioContext)(); gain = ac.createGain(); gain.gain.value = on ? .08 : 0; gain.connect(ac.destination); timer = setInterval(tick, 300); },
-    toggle(){ on = !on; if (gain) gain.gain.value = on ? .08 : 0; return on; },
-    duck(d){ if (gain && on) gain.gain.value = d ? .015 : .08; },
-    chime(){ if (!ac || !on) return; const t = ac.currentTime; [76,79,84].forEach((n,i) => note(hz(n), t + i * .08, .25, "square", .25)); }
+    start(){ if (ac) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return; }
+      out = ac.createGain(); out.gain.value = on ? .08 : 0; out.connect(ac.destination); setInterval(tick, 320); },
+    toggle(){ on = !on; if (out) out.gain.value = on ? .08 : 0; return on; },
+    duck(d){ if (out && on) out.gain.value = d ? .012 : .08; },
+    chime(k){ if (!ac || !on) return; const t = ac.currentTime; (k ? [84,88] : [76,79,84]).forEach((n, i) => note(hz(n), t + i * .08, .25, "square", .25)); },
+    click(){ if (!ac || !on) return; note(hz(91), ac.currentTime, .05, "square", .15); },
+    fanfare(){ if (!ac || !on) return; const t = ac.currentTime; [72,76,79,84,79,84].forEach((n, i) => note(hz(n), t + i * .14, .3, "square", .25)); }
   };
 })();
-function chime(){ music.chime(); }
-document.getElementById("mute").onclick = function(){ this.textContent = music.toggle() ? "♪ ON" : "♪ OFF"; };
+$("mute").onclick = function(){ const on = music.toggle(); this.style.opacity = on ? 1 : .45; };
 
-/* ============ Старт ============ */
-document.getElementById("tLogo").textContent = `НАШ ${DATA.year}`;
-document.getElementById("tNames").textContent = `${DATA.names[0]} ♥ ${DATA.names[1]}`;
-document.getElementById("start").onclick = () => { document.getElementById("ovTitle").classList.remove("show"); paused = false; music.start(); };
-document.fonts.load("8px 'Press Start 2P'").finally(() => requestAnimationFrame(t => { last = t; frame(t); }));
+/* ================= Завантаження ================= */
+async function loadData(){
+  const q = new URLSearchParams(location.search);
+  const gid = q.get("g"), eid = q.get("e");
+  if (!gid && !eid) return demo();
+  const url = gid ? `${FN}?action=view&g=${encodeURIComponent(gid)}` : `${FN}?action=get&e=${encodeURIComponent(eid)}`;
+  const r = await fetch(url); const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "failed");
+  const d = j.data, f = j.files || {};
+  const urlOf = p => (p && f[p]) || null;
+  return {
+    year: d.year, names: d.names, pet: d.pet, petName: d.petName, look: d.look,
+    months: d.months.map(m => ({ text: m.text, photos: (m.photos || []).map(urlOf).filter(Boolean), voice: urlOf(m.voice) })),
+    notes: d.notes || [], letter: j.letter ?? "", from: d.from, unlockAt: d.unlockAt, letterLocked: !!j.letterLocked
+  };
+}
+function titleChars(){
+  const c = $("tChars"); g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 48, 24);
+  person(10, 4, DATA.look[0], 0, "down"); person(21, 4, DATA.look[1], 0, "down"); if (DATA.pet) pet(33, 11, 0);
+  g = cx;
+}
+(async () => {
+  try { DATA = await loadData(); }
+  catch (e){ $("load").innerHTML = `<div style="text-align:center;line-height:1.8;padding:20px">НЕ ВДАЛОСЯ ВІДКРИТИ<br><span style="font-family:Manrope;font-size:15px">Перевір посилання або спробуй пізніше.</span></div>`; return; }
+  thumbs = DATA.months.map(m => { const im = new Image(); const s = (m.photos || []).find(p => !isVid(p)); if (s) im.src = s; return im; });
+  $("tLogo").textContent = `НАШ ${DATA.year}`;
+  $("tSub").textContent = `${DATA.names[0]} ♥ ${DATA.names[1]}${DATA.pet && DATA.petName ? " і " + DATA.petName : ""}`;
+  await document.fonts.load("8px 'Press Start 2P'", "СІЧЕНЬ ЛЮТИЙ ABC 0123").catch(() => {});
+  drawMap(); titleChars(); hud();
+  st.x = pathX(Y0);
+  $("load").remove();
+  $("start").onclick = () => { $("ovTitle").classList.remove("show"); paused = false; music.start(); };
+  requestAnimationFrame(t => { last = t; loop(t); });
+})();
+}
 </script>
 </body>
 </html>

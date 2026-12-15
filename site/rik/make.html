@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1433">
+<title>Створити «Наш рік»</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1433;--ink:#2b1d3a;--paper:#fff6e8;--pink:#ff7aa8;--gold:#ffcc4d;--plum:#9b2f63}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--paper);font:16px/1.5 Manrope,system-ui,sans-serif;min-height:100vh;padding-bottom:110px}
+.px{font-family:"Press Start 2P",monospace}
+a{color:var(--gold)}
+.wrap{max-width:680px;margin:0 auto;padding:0 14px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 14px;max-width:680px;margin:0 auto}
+header .logo{font-size:12px;color:var(--gold);text-decoration:none}
+.steps{display:flex;gap:6px;margin:6px 0 18px}
+.steps button{flex:1;border:3px solid var(--paper);background:transparent;color:var(--paper);font:9px/1.3 "Press Start 2P",monospace;padding:10px 4px;cursor:pointer;opacity:.6}
+.steps button.on{background:var(--paper);color:var(--ink);opacity:1}
+.steps button.ok{opacity:1}
+.card{background:var(--paper);color:var(--ink);border:4px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.35);padding:16px;margin-bottom:16px}
+.card h2{font:12px/1.6 "Press Start 2P",monospace;color:var(--plum);margin-bottom:10px}
+.card h3{font-size:16px;margin:14px 0 6px}
+.muted{font-size:14px;opacity:.7}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input[type=text],input[type=number],input[type=datetime-local],textarea{width:100%;font:16px Manrope,sans-serif;border:3px solid var(--ink);background:#fff;padding:10px;color:var(--ink);border-radius:0}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--pink);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b{font:10px/1.3 "Press Start 2P",monospace;border:3px solid var(--ink);background:var(--gold);color:var(--ink);padding:13px 14px;cursor:pointer;box-shadow:0 4px 0 var(--ink);display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none;min-height:44px}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.b.alt{background:var(--paper)}.b.pink{background:var(--pink)}
+.b:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+/* персонажі */
+.who{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start;border-top:2px dashed #d9c9ad;padding-top:12px;margin-top:12px}
+.who canvas{width:120px;height:150px;image-rendering:pixelated;background:#cfe8b8;border:3px solid var(--ink)}
+.sw{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.sw button{width:30px;height:30px;border:3px solid var(--ink);cursor:pointer;padding:0}
+.sw button.on{outline:3px solid var(--pink);outline-offset:1px}
+.sw .t{width:auto;padding:0 8px;font:9px "Press Start 2P",monospace;background:#fff}
+.sl{font-size:12px;font-weight:700;opacity:.7;margin-top:6px}
+/* місяці */
+.mon{border:3px solid var(--ink);margin-bottom:10px;background:#fff;color:var(--ink)}
+.mon>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;font:10px "Press Start 2P",monospace}
+.mon>summary::-webkit-details-marker{display:none}
+.mon>summary .st{margin-left:auto;font:12px Manrope,sans-serif;font-weight:700;opacity:.7}
+.mon>summary .dot{width:12px;height:12px;border:2px solid var(--ink);background:#fff}
+.mon.full>summary .dot{background:#7fd46a}
+.mon .in{padding:0 12px 12px}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:6px 0}
+.ph .it{position:relative;aspect-ratio:4/5;background:#2b1d3a center/cover;border:2px solid var(--ink)}
+.ph .it video{width:100%;height:100%;object-fit:cover}
+.ph .it .x{position:absolute;top:2px;right:2px;width:26px;height:26px;border:0;background:rgba(43,29,58,.8);color:#fff;cursor:pointer}
+.ph .it .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.7);font:8px "Press Start 2P",monospace}
+.ph .add{aspect-ratio:4/5;border:3px dashed var(--ink);background:#fff;cursor:pointer;font:22px Manrope;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px}
+.ph .add span{font:8px "Press Start 2P",monospace}
+.voice{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.voice audio{height:36px;max-width:100%}
+.rec{background:var(--pink)!important}
+/* низ */
+.foot{position:fixed;left:0;right:0;bottom:0;background:rgba(29,20,51,.96);border-top:3px solid var(--paper);padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.foot .wrap{display:flex;gap:10px;align-items:center}
+.foot .sp{flex:1;font-size:13px;opacity:.75}
+.done-box{text-align:center}
+.done-box .link{font:15px Manrope;word-break:break-all;background:#fff;border:3px solid var(--ink);padding:10px;margin:10px 0}
+.post{width:100%;max-width:420px;border:3px solid var(--ink);image-rendering:auto}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--paper);color:var(--ink);border:3px solid var(--ink);padding:10px 14px;z-index:9;font-weight:700;display:none;max-width:90vw}
+.hidden{display:none!important}
+</style>
+<!-- META PIXEL -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+['3515762101942444','1660028532535867','1132216113136038','2755140214901462'].forEach(function(id){fbq('init',id)});fbq('track','PageView');
+</script>
+<!-- /META PIXEL -->
+</head>
+<body>
+<header><a class="logo px" href="./">НАШ РІК</a><span class="muted" id="saveSt"></span></header>
+<main class="wrap">
+  <div class="steps" id="steps">
+    <button data-s="0" class="on">1. ВИ</button><button data-s="1">2. РІК</button><button data-s="2">3. ЛИСТ</button><button data-s="3">4. ГОТОВО</button>
+  </div>
+
+  <!-- 1. ви двоє -->
+  <section data-step="0">
+    <div class="card">
+      <h2>ХТО ГРАЄ</h2>
+      <div class="two">
+        <div><label for="n0">Ти</label><input type="text" id="n0" maxlength="24" placeholder="Свят"></div>
+        <div><label for="n1">Твоя половинка</label><input type="text" id="n1" maxlength="24" placeholder="Катя"></div>
+      </div>
+      <label for="yr">Рік</label><input type="number" id="yr" min="2000" max="2100" style="max-width:140px">
+      <div id="whos"></div>
+    </div>
+    <div class="card">
+      <h2>УЛЮБЛЕНЕЦЬ</h2>
+      <div class="sw" id="petSw"></div>
+      <div id="petNameBox"><label for="petName">Ім'я</label><input type="text" id="petName" maxlength="20" placeholder="Мурчик"></div>
+    </div>
+  </section>
+
+  <!-- 2. місяці -->
+  <section data-step="1" class="hidden">
+    <div class="card">
+      <h2>12 МІСЯЦІВ</h2>
+      <p class="muted">На кожен місяць додай фото (до 5, одне з них може бути відео), кілька слів і, якщо хочеш, голосове. Порожні місяці теж можна лишити: у грі там буде просто напис.</p>
+    </div>
+    <div id="months"></div>
+  </section>
+
+  <!-- 3. лист -->
+  <section data-step="2" class="hidden">
+    <div class="card">
+      <h2>ФІНАЛЬНИЙ ЛИСТ</h2>
+      <p class="muted">Його прочитають у будиночку в самому кінці гри, буква за буквою.</p>
+      <label for="letter">Лист</label><textarea id="letter" maxlength="4000" style="min-height:220px" placeholder="Моя люба, цей рік..."></textarea>
+      <label for="from">Підпис</label><input type="text" id="from" maxlength="40" placeholder="Твій Свят">
+      <h3>Відкрити лист у певний момент</h3>
+      <p class="muted">Наприклад, рівно опівночі на Новий рік. До цього часу в грі буде зворотний відлік, а сам лист не можна підглянути. Залиш порожнім, щоб він відкривався одразу.</p>
+      <input type="datetime-local" id="unlock" style="max-width:260px;margin-top:8px">
+    </div>
+  </section>
+
+  <!-- 4. готово -->
+  <section data-step="3" class="hidden">
+    <div class="card" id="payCard">
+      <h2>МАЙЖЕ ГОТОВО</h2>
+      <p>Подивись, як усе виглядає, і, якщо подобається, оплати. Після оплати отримаєш посилання на гру і листівку з QR-кодом, яку можна роздрукувати.</p>
+      <div class="row"><a class="b alt" id="preview" target="_blank" rel="noopener">▶ ПОДИВИТИСЬ</a></div>
+      <div class="row"><button class="b pink" id="pay">ОПЛАТИТИ <span id="price">199</span> ГРН</button></div>
+      <p class="muted" style="margin-top:10px">Оплата карткою, Apple Pay чи Google Pay через monobank. Змінювати фото й тексти можна і після оплати за цим самим посиланням.</p>
+      <p class="muted" id="checkSt" style="margin-top:6px"></p>
+    </div>
+    <div class="card hidden done-box" id="doneCard">
+      <h2>ГОТОВО ♥</h2>
+      <p>Ось посилання на гру. Надішли його своїй половинці або роздрукуй листівку.</p>
+      <div class="link" id="giftLink"></div>
+      <div class="row" style="justify-content:center"><button class="b" id="copy">КОПІЮВАТИ</button><button class="b alt" id="share">НАДІСЛАТИ</button></div>
+      <h3>Листівка з QR</h3>
+      <canvas class="post" id="post" width="1200" height="1700"></canvas>
+      <div class="row" style="justify-content:center"><button class="b pink" id="dl">ЗАВАНТАЖИТИ PNG</button></div>
+      <p class="muted" style="margin-top:12px">Збережи це посилання на редагування: <span id="editLink"></span></p>
+    </div>
+  </section>
+</main>
+
+<div class="foot"><div class="wrap">
+  <button class="b alt" id="back">←</button>
+  <span class="sp" id="footSt"></span>
+  <button class="b" id="next">ДАЛІ →</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="qrcode.js"></script>
+<script>
+{
+"use strict";
+const FN = "https://kkkdftfclzvowpyrwkqd.supabase.co/functions/v1/rik";
+const PRICE = 199;
+const MONTHS = ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
+const $ = id => document.getElementById(id);
+const store = { get: k => { try { return localStorage.getItem(k) } catch(e){ return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch(e){} } };
+const toast = t => { const el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2600); };
+const cookie = n => (document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")) || [])[1] || "";
+
+/* ---------------- стан ---------------- */
+let E = new URLSearchParams(location.search).get("e") || store.get("rik_e") || "";
+let D = null, FILES = {}, PAID = false, VIEW = null, step = 0;
+const blank = () => ({
+  year: new Date().getMonth() < 2 ? new Date().getFullYear() - 1 : new Date().getFullYear(),
+  names: ["", ""], pet: "", petName: "",
+  look: [
+    { skin: "#f1c7a0", hair: "#3b2416", style: "short", top: "#3f6fd8", bottom: "#2b2f45", acc: "" },
+    { skin: "#f6d3b5", hair: "#c9772f", style: "long", top: "#e2557d", bottom: "skirt", acc: "" }
+  ],
+  months: MONTHS.map(() => ({ text: "", photos: [], voice: null })),
+  notes: MONTHS.map(() => ""), letter: "", from: "", unlockAt: null
+});
+
+async function api(action, body, q = ""){
+  const r = await fetch(`${FN}?action=${action}${q}`, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || "failed"), { code: j.error });
+  return j;
+}
+
+/* збереження: чекаємо 1 с після останньої зміни */
+let saveT = null, saving = false, dirty = false;
+function changed(){ dirty = true; $("saveSt").textContent = "…"; clearTimeout(saveT); saveT = setTimeout(save, 1000); }
+async function save(){
+  if (saving){ saveT = setTimeout(save, 600); return; }
+  saving = true; dirty = false;
+  try { await ensure(); await api("save", { e: E, data: D }); $("saveSt").textContent = "збережено ✓"; }
+  catch(e){ $("saveSt").textContent = "не збереглось, повторю…"; dirty = true; saveT = setTimeout(save, 4000); }
+  saving = false;
+}
+async function ensure(){
+  if (E) return;
+  const j = await api("new", { data: D, utm: { v: utmNow() } });
+  E = j.e; store.set("rik_e", E);
+  history.replaceState(null, "", `?e=${E}`);
+  track("Lead");
+}
+addEventListener("beforeunload", e => { if (dirty || uploading){ e.preventDefault(); e.returnValue = ""; } });
+
+/* мітки джерела (як у адвенті) */
+function utmNow(){
+  const u = new URLSearchParams(location.search);
+  const v = ["utm_source","utm_medium","utm_campaign","utm_content"].map(k => (u.get(k) || "").replace(/[^\w.:=-]/g, "").slice(0, 40)).join("|").replace(/\|+$/, "");
+  if (v) return v;
+  try { const o = JSON.parse(store.get("advent_utm") || "null"); return o && Date.now() - o.at < 30 * 86400e3 ? o.v : ""; } catch(e){ return ""; }
+}
+const track = (ev, params, id) => { try { window.fbq && window.fbq("track", ev, params || {}, id ? { eventID: id } : undefined); } catch(e){} };
+
+/* ---------------- спрайти (як у грі) ---------------- */
+const HEADS = { short: ["..HHHH..",".HHHHHH.",".HSSSSH.",".SESSES.",".SSSSSS.","..SSSS.."], long: ["..HHHH..",".HHHHHH.","HHSSSSHH","HSESSESH","HSSSSSSH","HHSSSSHH"] };
+const BODY = [".TTTTTT.","STTTTTTS","STTTTTTS",".TTTTTT."];
+const LEGS = { pants: ["..PPPP..","..P..P..","..B..B.."], skirt: [".QQQQQQ.","..S..S..","..B..B.."] };
+const shade = (h, k) => "#" + [1,3,5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * k))).toString(16).padStart(2, "0")).join("");
+function drawPerson(g, x, y, look){
+  const long = look.style === "long", skirt = look.bottom === "skirt";
+  const body = BODY.slice(); if (long) body[0] = "HTTTTTTH";
+  const rows = HEADS[long ? "long" : "short"].concat(body, skirt ? LEGS.skirt : LEGS.pants);
+  const pal = { H: look.hair, S: look.skin, E: "#2b1d3a", T: look.top, P: skirt ? look.top : look.bottom, Q: shade(look.top, .8), B: "#3a2a22" };
+  rows.forEach((r, i) => [...r].forEach((c, j) => { if (pal[c]){ g.fillStyle = pal[c]; g.fillRect(x + j, y + i, 1, 1); } }));
+  if (look.acc === "glasses"){ g.fillStyle = "#2b1d3a"; g.fillRect(x + 1, y + 3, 3, 1); g.fillRect(x + 5, y + 3, 3, 1); }
+  if (look.acc === "bow"){ g.fillStyle = "#ff5a8a"; g.fillRect(x + 5, y - 1, 3, 2); }
+  if (look.acc === "cap"){ g.fillStyle = "#d93b3b"; g.fillRect(x + 1, y - 1, 6, 2); g.fillStyle = "#a82a2a"; g.fillRect(x + 2, y + 1, 6, 1); }
+}
+const PETS = { cat: [".K...K.",".KKKKK.",".KEKEK.","..KNK..",".KKKKK.",".KKKKK.","..K.K.."], dog: [".D...D.","DDDDDDD",".DEDED.","..DND..",".DDDDD.",".DDDDD.","..D.D.."] };
+function drawPet(g, x, y, kind){
+  const pal = { K: "#6d6a7a", D: "#c08a4a", E: "#2b1d3a", N: "#ff8fb0" };
+  PETS[kind].forEach((r, i) => [...r].forEach((c, j) => { if (pal[c]){ g.fillStyle = pal[c]; g.fillRect(x + j, y + i, 1, 1); } }));
+}
+
+/* ---------------- крок 1 ---------------- */
+const OPT = {
+  skin: ["#fbe0c8","#f1c7a0","#e0a878","#b97b4f","#7a4a2c"],
+  hair: ["#1f1a1a","#3b2416","#7a4a26","#c9772f","#e8c35a","#b8b8c0","#d8558a"],
+  top: ["#3f6fd8","#e2557d","#2f9a6a","#ffcc4d","#7a4ac8","#ffffff","#2b2f45","#e0475a"],
+  bottom: ["#2b2f45","#3f5fa8","#6b4426","#1f1a1a","#8a8a92","skirt"]
+};
+function renderWho(){
+  const box = $("whos"); box.innerHTML = "";
+  [0, 1].forEach(i => {
+    const L = D.look[i], w = document.createElement("div"); w.className = "who";
+    const cv = document.createElement("canvas"); cv.width = 16; cv.height = 20;
+    const g = cv.getContext("2d"); drawPerson(g, 4, 3, L);
+    const ctl = document.createElement("div");
+    const group = (title, key, list, label) => {
+      ctl.insertAdjacentHTML("beforeend", `<div class="sl">${title}</div>`);
+      const sw = document.createElement("div"); sw.className = "sw";
+      list.forEach(v => {
+        const b = document.createElement("button"); b.type = "button";
+        if (label){ b.className = "t"; b.textContent = label(v); } else b.style.background = v;
+        b.setAttribute("aria-label", title + " " + (label ? label(v) : v));
+        if (L[key] === v) b.classList.add("on");
+        b.onclick = () => { L[key] = v; renderWho(); changed(); };
+        sw.appendChild(b);
+      });
+      ctl.appendChild(sw);
+    };
+    group("Шкіра", "skin", OPT.skin); group("Волосся", "hair", OPT.hair);
+    group("Зачіска", "style", ["short", "long"], v => v === "short" ? "КОРОТКЕ" : "ДОВГЕ");
+    group("Верх", "top", OPT.top);
+    group("Низ", "bottom", OPT.bottom.slice(0, 5));
+    { const sw = ctl.lastChild, b = document.createElement("button"); b.type = "button"; b.className = "t" + (L.bottom === "skirt" ? " on" : ""); b.textContent = "СУКНЯ"; b.onclick = () => { L.bottom = "skirt"; renderWho(); changed(); }; sw.appendChild(b); }
+    group("Деталь", "acc", ["", "glasses", "bow", "cap"], v => ({ "": "НЕМА", glasses: "ОКУЛЯРИ", bow: "БАНТИК", cap: "КЕПКА" })[v]);
+    const head = document.createElement("div");
+    head.innerHTML = `<div style="font-weight:800;margin-bottom:6px">${i ? "Твоя половинка" : "Ти"}</div>`;
+    head.appendChild(cv);
+    w.append(head, ctl); box.appendChild(w);
+  });
+}
+function renderPet(){
+  const sw = $("petSw"); sw.innerHTML = "";
+  [["", "БЕЗ"], ["cat", "КІТ"], ["dog", "ПЕС"]].forEach(([v, t]) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "t" + (D.pet === v ? " on" : ""); b.textContent = t;
+    b.onclick = () => { D.pet = v; renderPet(); changed(); }; sw.appendChild(b);
+  });
+  $("petNameBox").classList.toggle("hidden", !D.pet);
+}
+
+/* ---------------- крок 2: місяці ---------------- */
+let uploading = 0;
+const isVid = p => /\.(mp4|mov|webm)$/i.test(p) && !/voice-/.test(p);
+const local = {}; // path → objectURL нових файлів
+function srcOf(p){ return local[p] || FILES[p] || ""; }
+function renderMonths(){
+  const box = $("months"); const openNow = [...box.querySelectorAll("details[open]")].map(d => d.dataset.i);
+  box.innerHTML = "";
+  MONTHS.forEach((name, i) => {
+    const m = D.months[i], d = document.createElement("details"); d.className = "mon" + (m.photos.length || m.text ? " full" : ""); d.dataset.i = i;
+    if (openNow.includes(String(i)) || (!openNow.length && i === 0)) d.open = true;
+    const cnt = m.photos.length ? `${m.photos.length} фото` : "порожньо";
+    d.innerHTML = `<summary><span class="dot"></span>${name.toUpperCase()}<span class="st">${cnt}${m.voice ? " · 🎙" : ""}</span></summary><div class="in"></div>`;
+    const inn = d.querySelector(".in");
+    // фото
+    const ph = document.createElement("div"); ph.className = "ph";
+    m.photos.forEach((p, k) => {
+      const it = document.createElement("div"); it.className = "it";
+      if (isVid(p)){ const v = document.createElement("video"); v.src = srcOf(p); v.muted = true; v.playsInline = true; it.appendChild(v); }
+      else it.style.backgroundImage = `url("${srcOf(p)}")`;
+      const x = document.createElement("button"); x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", "Прибрати");
+      x.onclick = () => { m.photos.splice(k, 1); renderMonths(); changed(); };
+      it.appendChild(x); ph.appendChild(it);
+    });
+    (pending[i] || []).forEach(() => { const it = document.createElement("div"); it.className = "it"; it.innerHTML = '<div class="ld">…</div>'; ph.appendChild(it); });
+    if (m.photos.length + (pending[i] || []).length < 5){
+      const add = document.createElement("label"); add.className = "add"; add.innerHTML = "+<span>ФОТО</span>";
+      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,video/*"; inp.multiple = true; inp.hidden = true;
+      inp.onchange = () => addFiles(i, [...inp.files]); add.appendChild(inp); ph.appendChild(add);
+    }
+    inn.appendChild(ph);
+    // текст
+    const tl = document.createElement("label"); tl.textContent = "Що було цього місяця"; inn.appendChild(tl);
+    const ta = document.createElement("textarea"); ta.maxLength = 400; ta.value = m.text; ta.placeholder = "Наш перший сніг, твої холодні щоки…";
+    ta.oninput = () => { m.text = ta.value; changed(); }; inn.appendChild(ta);
+    // голосове
+    const vl = document.createElement("label"); vl.textContent = "Голосове (до 2 хв)"; inn.appendChild(vl);
+    const vb = document.createElement("div"); vb.className = "voice";
+    if (m.voice){
+      const au = document.createElement("audio"); au.controls = true; au.src = srcOf(m.voice); vb.appendChild(au);
+      const rm = document.createElement("button"); rm.className = "b alt"; rm.textContent = "✕"; rm.onclick = () => { m.voice = null; renderMonths(); changed(); }; vb.appendChild(rm);
+    } else {
+      const rb = document.createElement("button"); rb.className = "b alt"; rb.textContent = "🎙 ЗАПИСАТИ"; rb.onclick = () => record(i, rb); vb.appendChild(rb);
+      const up = document.createElement("label"); up.className = "b alt"; up.textContent = "ФАЙЛ";
+      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "audio/*"; inp.hidden = true; inp.onchange = () => inp.files[0] && uploadVoice(i, inp.files[0]);
+      up.appendChild(inp); vb.appendChild(up);
+    }
+    inn.appendChild(vb);
+    // записка
+    const nl = document.createElement("label"); nl.textContent = "Записка на стежці (коротко, необов'язково)"; inn.appendChild(nl);
+    const ni = document.createElement("input"); ni.type = "text"; ni.maxLength = 90; ni.value = D.notes[i] || ""; ni.placeholder = "Ти моя людина";
+    ni.oninput = () => { D.notes[i] = ni.value; changed(); }; inn.appendChild(ni);
+    box.appendChild(d);
+  });
+}
+const pending = {};
+async function putFile(kind, ext, blob, type){
+  await ensure();
+  const u = await api("upload", { e: E, kind, ext });
+  const r = await fetch(u.url, { method: "PUT", headers: { "Content-Type": type, "x-upsert": "false" }, body: blob });
+  if (!r.ok) throw new Error("upload " + r.status);
+  local[u.path] = URL.createObjectURL(blob);
+  return u.path;
+}
+function shrink(file){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(b => b ? res(b) : rej(new Error("blob")), "image/jpeg", .85);
+    };
+    img.onerror = () => rej(new Error("Не вдалося відкрити фото. Спробуй JPG або PNG."));
+    img.src = url;
+  });
+}
+async function addFiles(i, files){
+  const m = D.months[i];
+  for (const f of files){
+    if (m.photos.length + (pending[i] || []).length >= 5){ toast("До 5 фото на місяць"); break; }
+    const vid = f.type.startsWith("video/");
+    if (vid && m.photos.some(isVid)){ toast("Одне відео на місяць"); continue; }
+    if (vid && f.size > 25 * 1048576){ toast("Відео до 25 МБ (коротке, до 30 с)"); continue; }
+    (pending[i] = pending[i] || []).push(f); uploading++; renderMonths(); foot();
+    try {
+      let path;
+      if (vid){ const ext = (f.name.split(".").pop() || "mp4").toLowerCase(); path = await putFile("video", ["mp4","mov","webm"].includes(ext) ? ext : "mp4", f, f.type || "video/mp4"); }
+      else path = await putFile("photo", "jpg", await shrink(f), "image/jpeg");
+      m.photos.push(path); changed();
+    } catch(e){ toast(e.message && !/^upload|failed/.test(e.message) ? e.message : "Не вдалося завантажити, спробуй ще раз"); }
+    pending[i].splice(pending[i].indexOf(f), 1); uploading--; renderMonths(); foot();
+  }
+}
+async function uploadVoice(i, blob){
+  if (blob.size > 8 * 1048576){ toast("Голосове до 8 МБ"); return; }
+  const type = blob.type || "audio/mp4";
+  const ext = /webm/.test(type) ? "webm" : /ogg/.test(type) ? "ogg" : /mpeg|mp3/.test(type) ? "mp3" : /aac/.test(type) ? "aac" : "mp4";
+  uploading++; foot(); toast("Завантажую голосове…");
+  try { D.months[i].voice = await putFile("voice", ext, blob, type.split(";")[0]); changed(); toast("Голосове додано ♥"); }
+  catch(e){ toast("Не вдалося завантажити голосове"); }
+  uploading--; renderMonths(); foot();
+}
+let rec = null;
+async function record(i, btn){
+  if (rec){ rec.stop(); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch(e){ toast("Немає доступу до мікрофона. Можна завантажити файл."); return; }
+  const chunks = []; rec = new MediaRecorder(stream);
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); clearTimeout(rec._t); const b = new Blob(chunks, { type: rec.mimeType || "audio/mp4" }); rec = null; uploadVoice(i, b); };
+  rec.start(); btn.classList.add("rec"); btn.textContent = "■ СТОП";
+  let s = 0; const tick = setInterval(() => { if (!rec){ clearInterval(tick); return; } s++; btn.textContent = `■ СТОП ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 1000);
+  rec._t = setTimeout(() => rec && rec.stop(), 120000);
+}
+
+/* ---------------- крок 3 ---------------- */
+function toLocalInput(iso){ if (!iso) return ""; const d = new Date(iso); const p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+
+/* ---------------- крок 4 ---------------- */
+function giftUrl(){ return `${location.origin}/rik/play.html?g=${VIEW}`; }
+function showDone(){
+  $("payCard").classList.add("hidden"); $("doneCard").classList.remove("hidden");
+  $("giftLink").textContent = giftUrl();
+  $("editLink").textContent = `${location.origin}/rik/make.html?e=${E}`;
+  drawPost();
+}
+function drawPost(){
+  const c = $("post"), g = c.getContext("2d"), W = 1200, H = 1700;
+  g.fillStyle = "#1d1433"; g.fillRect(0, 0, W, H);
+  // зорі
+  for (let k = 0; k < 140; k++){ g.fillStyle = k % 7 ? "rgba(255,255,255,.5)" : "#ffcc4d"; const s = k % 5 ? 4 : 8; g.fillRect((k * 397) % W, (k * 211) % 900, s, s); }
+  // земля
+  g.fillStyle = "#5db347"; g.fillRect(0, 900, W, 260); g.fillStyle = "#4fa33c"; for (let x = 0; x < W; x += 24) g.fillRect(x, 900 + (x % 48 ? 0 : 12), 12, 12);
+  g.fillStyle = "#d8b277"; g.fillRect(0, 1010, W, 60);
+  // персонажі
+  const tmp = document.createElement("canvas"); tmp.width = 40; tmp.height = 24; const t = tmp.getContext("2d");
+  drawPerson(t, 8, 3, D.look[0]); drawPerson(t, 19, 3, D.look[1]); if (D.pet) drawPet(t, 29, 10, D.pet);
+  g.imageSmoothingEnabled = false; g.drawImage(tmp, 200, 470, 800, 480);
+  // сердечко
+  const HEART = [".XX.XX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."];
+  g.fillStyle = "#ff7aa8"; HEART.forEach((r, i) => [...r].forEach((ch, j) => ch === "X" && g.fillRect(560 + j * 12, 400 + i * 12, 12, 12)));
+  g.textAlign = "center"; g.fillStyle = "#ffcc4d"; g.font = "96px 'Press Start 2P'"; g.fillText(`НАШ ${D.year}`, W / 2, 200);
+  g.fillStyle = "#fff6e8"; g.font = "40px 'Press Start 2P'";
+  g.fillText(`${D.names[0] || "Я"} ♥ ${D.names[1] || "Ти"}`, W / 2, 300);
+  // низ: QR і підказка
+  g.fillStyle = "#fff6e8"; g.fillRect(0, 1160, W, 540);
+  const qr = qrcode(0, "M"); qr.addData(giftUrl()); qr.make();
+  const n = qr.getModuleCount(), size = 420, cell = Math.floor(size / n), qx = 90, qy = 1220;
+  g.fillStyle = "#fff"; g.fillRect(qx - 20, qy - 20, cell * n + 40, cell * n + 40);
+  g.fillStyle = "#2b1d3a"; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(qx + k * cell, qy + r * cell, cell, cell);
+  g.textAlign = "left"; g.fillStyle = "#9b2f63"; g.font = "34px 'Press Start 2P'"; g.fillText("ГРА ДЛЯ", 600, 1300); g.fillText("ТЕБЕ ♥", 600, 1360);
+  g.fillStyle = "#2b1d3a"; g.font = "600 34px Manrope"; ["Наведи камеру на QR,", "пройди наш рік", "і прочитай лист", "у кінці."].forEach((l, k) => g.fillText(l, 600, 1450 + k * 48));
+}
+
+/* ---------------- навігація ---------------- */
+function go(s){
+  step = Math.max(0, Math.min(3, s));
+  document.querySelectorAll("section[data-step]").forEach(el => el.classList.toggle("hidden", Number(el.dataset.step) !== step));
+  document.querySelectorAll("#steps button").forEach(b => { const k = Number(b.dataset.s); b.classList.toggle("on", k === step); b.classList.toggle("ok", k < step); });
+  if (step === 3){ flushThen(() => { $("preview").href = `play.html?e=${E}`; }); if (PAID) showDone(); }
+  scrollTo(0, 0); foot();
+}
+function foot(){
+  $("back").style.visibility = step ? "visible" : "hidden";
+  $("next").classList.toggle("hidden", step === 3);
+  const filled = D ? D.months.filter(m => m.photos.length || m.text).length : 0;
+  $("footSt").textContent = uploading ? `Завантажую… (${uploading})` : step === 1 ? `Заповнено ${filled}/12` : "";
+}
+async function flushThen(fn){ clearTimeout(saveT); if (dirty || !E) await save(); fn && fn(); }
+$("steps").onclick = e => { const s = e.target.dataset.s; if (s !== undefined) go(Number(s)); };
+$("back").onclick = () => go(step - 1);
+$("next").onclick = () => {
+  if (step === 0 && (!D.names[0].trim() || !D.names[1].trim())){ toast("Впиши обидва імені"); return; }
+  go(step + 1);
+};
+
+$("pay").onclick = async () => {
+  if (uploading){ toast("Зачекай, файли ще завантажуються"); return; }
+  const b = $("pay"); b.disabled = true;
+  try {
+    await flushThen();
+    track("InitiateCheckout", { value: PRICE, currency: "UAH", content_name: "Наш рік" });
+    const j = await api("pay", { e: E, fbp: cookie("_fbp"), fbc: cookie("_fbc") });
+    if (j.paid){ await refresh(); go(3); return; }
+    location.href = j.pageUrl;
+  } catch(e){ toast("Не вдалося створити оплату, спробуй ще раз"); b.disabled = false; }
+};
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText(giftUrl()); toast("Скопійовано ♥"); } catch(e){ toast(giftUrl()); } };
+$("share").onclick = async () => { try { await navigator.share({ title: "Наш рік", text: "Я зробив(ла) для тебе гру ♥", url: giftUrl() }); } catch(e){ $("copy").click(); } };
+$("dl").onclick = () => { const a = document.createElement("a"); a.download = "nash-rik-lystivka.png"; a.href = $("post").toDataURL("image/png"); a.click(); };
+
+/* поля */
+const bind = (id, get, set) => { const el = $(id); el.value = get() ?? ""; el.oninput = () => { set(el.value); changed(); }; };
+async function refresh(){
+  const j = await api("get", null, `&e=${encodeURIComponent(E)}`);
+  D = Object.assign(blank(), j.data); FILES = j.files || {}; PAID = !!j.paid; VIEW = j.view;
+}
+(async () => {
+  D = blank();
+  if (E){
+    try { await refresh(); }
+    catch(e){ if (e.code === "not_found"){ E = ""; store.set("rik_e", ""); history.replaceState(null, "", location.pathname); D = blank(); } else toast("Не вдалося завантажити, онови сторінку"); }
+  }
+  bind("n0", () => D.names[0], v => D.names[0] = v); bind("n1", () => D.names[1], v => D.names[1] = v);
+  bind("yr", () => D.year, v => D.year = Number(v) || D.year);
+  bind("petName", () => D.petName, v => D.petName = v);
+  bind("letter", () => D.letter, v => D.letter = v); bind("from", () => D.from, v => D.from = v);
+  $("unlock").value = toLocalInput(D.unlockAt);
+  $("unlock").oninput = () => { D.unlockAt = $("unlock").value ? new Date($("unlock").value).toISOString() : null; changed(); };
+  $("price").textContent = PRICE;
+  renderWho(); renderPet(); renderMonths();
+  await document.fonts.load("40px 'Press Start 2P'", "НАШ ЯТИ ♥ ГРА").catch(() => {});
+  const q = new URLSearchParams(location.search);
+  if (q.get("paid") && E){
+    go(3);
+    if (!PAID){
+      $("checkSt").textContent = "Перевіряю оплату…";
+      for (let k = 0; k < 10 && !PAID; k++){
+        try { const c = await api("check", null, `&e=${E}`); if (c.paid){ PAID = true; VIEW = c.view; track("Purchase", { value: PRICE, currency: "UAH", content_name: "Наш рік" }, "rik-" + E); } } catch(e){}
+        if (!PAID) await new Promise(r => setTimeout(r, 2500));
+      }
+      $("checkSt").textContent = PAID ? "" : "Оплата ще не підтвердилась. Якщо гроші списались, онови сторінку за хвилину.";
+    }
+    if (PAID) showDone();
+  } else go(PAID ? 3 : 0);
+})();
+}
+</script>
+</body>
+</html>

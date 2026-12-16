@@ -20,6 +20,7 @@ canvas#g{position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:c
 .chip{pointer-events:auto;background:#fff6e8;color:#2b1d3a;border:3px solid #2b1d3a;padding:7px 9px;font-size:9px;line-height:1;box-shadow:0 3px 0 #2b1d3a}
 button.chip{cursor:pointer}
 .hud .sp{flex:1}
+#exit{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:7;text-decoration:none}
 .bar{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;z-index:3;pointer-events:none;padding:0 10px}
 .bar .b{pointer-events:auto}
 .tip{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 46px);transform:translateX(-50%);z-index:3;
@@ -78,6 +79,7 @@ button.chip{cursor:pointer}
   <div class="sp"></div>
   <button class="chip px" id="mute" aria-label="Звук">♪</button>
 </div>
+<a class="chip px" id="exit" href="./" style="display:none">✕ ВИЙТИ</a>
 <div class="tip" id="tip">Торкнись будь-де, щоб піти туди. Відкривай рамки зі спогадами і збирай записки ✉</div>
 <div class="bar">
   <button class="b" id="btnAct" style="display:none">▲ ВІДКРИТИ</button>
@@ -148,7 +150,7 @@ function demoPhoto(i, k){
 }
 function demo(){
   return {
-    year: 2026, names: ["Свят", "Катя"],
+    year: 2026, names: ["Стас", "Віка"],
     pets: [{ type: "cat", c1: "#F0A65A", c2: "#D9873A", name: "Мурчик" }, { type: "dog", c1: "#D8B48A", c2: "#A9805A", name: "Бублик" }],
     look: [
       { skin: "#f1c7a0", hair: "#3b2416", style: "short", top: "#3f6fd8", bottom: "#2b2f45", acc: "" },
@@ -164,7 +166,7 @@ function demo(){
     notes: ["Ти моя людина","Обожнюю твій сміх","Дякую за кожен ранок","З тобою навіть понеділки добрі","Ти найкраща людина","Я пишаюсь тобою",
       "Хочу з тобою ще 100 років","Ти мій дім","Обіймаю тебе подумки","Пам'ятаєш той день? Я так","Ти моє сонечко","Люблю тебе ♥"],
     letter: "Моє сонечко,\n\nцей рік був найкращим, бо кожен його день був із тобою. Дякую за сміх, за терпіння, за каву зранку і за те, що ти завжди поруч.\n\nДалі буде ще краще. Обіцяю.",
-    from: "З любов'ю, Свят", unlockAt: null, letterLocked: false
+    from: "З любов'ю, Стас", unlockAt: null, letterLocked: false
   };
 }
 
@@ -857,6 +859,12 @@ const music = (() => {
 })();
 $("mute").onclick = function(){ const on = music.toggle(); this.style.opacity = on ? 1 : .45; };
 
+// вихід: з демо — на сторінку «Наш рік», з перегляду — назад у редактор; у подарунку кнопки немає
+(() => { const q = new URLSearchParams(location.search), e = q.get("e"), x = $("exit");
+  if (q.get("g")) return;
+  if (e){ x.href = "make.html?e=" + encodeURIComponent(e); x.textContent = "◀ РЕДАКТОР"; }
+  x.style.display = ""; document.querySelector(".hud").style.right = e ? "158px" : "118px"; })();
+
 /* ================= Завантаження ================= */
 async function loadData(){
   const q = new URLSearchParams(location.search);
@@ -894,7 +902,7 @@ function titleChars(){
   $("tLogo").textContent = `НАШ ${DATA.year}`;
   PETS_ON = DATA.pets || [];
   const pn = PETS_ON.map(p => p.name).filter(Boolean);
-  $("tSub").textContent = `${DATA.names[0]} ♥ ${DATA.names[1]}${pn.length ? " і " + pn.join(", ") : ""}`;
+  $("tSub").textContent = `${DATA.names[0]} ♥ ${DATA.names[1]}` + (pn.length ? (pn.length > 1 ? ", " + pn.slice(0, -1).join(", ") + " і " : " і ") + pn[pn.length - 1] : "");
   await document.fonts.load("8px 'Press Start 2P'", "СІЧЕНЬ ЛЮТИЙ ABC 0123").catch(() => {});
   drawMap(); titleChars(); hud();
   st.x = pathX(Y0);

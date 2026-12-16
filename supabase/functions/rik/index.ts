@@ -12,12 +12,12 @@
 //   POST ?action=tg                      → { e?, auth: дані Telegram Login Widget } → { names, pets } з «Лапки в лапку»
 //                                          (лише читання таблиць Лапки, контракт: lapka/docs/contracts/RIK_FROM_LAPKA.md)
 //
-// Секрети: MONO_TOKEN, ADVENT_SITE_URL (той самий сайт, що й адвент), RIK_PRICE_KOP (необов'язково, 19900 за замовч.),
+// Секрети: RIK_MONO_TOKEN (необов'язково: токен окремого магазину mono «Наш рік»; інакше MONO_TOKEN адвенту), ADVENT_SITE_URL (той самий сайт, що й адвент), RIK_PRICE_KOP (необов'язково, 19900 за замовч.),
 //          BOT_TOKEN (бот Лапки — ним підписаний вхід через Telegram; у BotFather /setdomain → dliadvokh.com.ua)
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const MONO_TOKEN = Deno.env.get("MONO_TOKEN")!;
+const MONO_TOKEN = (Deno.env.get("RIK_MONO_TOKEN") || Deno.env.get("MONO_TOKEN"))!; // окремий магазин mono з назвою «Наш рік», якщо є
 const SITE = (Deno.env.get("ADVENT_SITE_URL") ?? "https://dliadvokh.com.ua").replace(/\/$/, "");
 const PRICE_KOP = Number(Deno.env.get("RIK_PRICE_KOP") ?? 19900);
 const FN_URL = `${SB_URL}/functions/v1/rik`;

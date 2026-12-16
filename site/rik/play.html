@@ -671,9 +671,21 @@ function renderPhoto(){
 }
 /* ---------- міні-ігри перед спогадом ---------- */
 const GAMES = ["scratch", "puzzle", "pairs", "catch"];
+// гра лише на 6 випадкових місяцях (щоразу інших); на решті спогад відкривається одразу
+const shuf = a => { for (let k = a.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+const GAME_AT = (() => {
+  const months = shuf([...Array(12).keys()]).slice(0, 6).sort((a, b) => a - b);
+  let kinds;
+  for (let t = 0; t < 30; t++){ // усі 4 ігри + 2 різні додаткові, без однакових підряд
+    kinds = shuf([...GAMES, ...shuf([...GAMES]).slice(0, 2)]);
+    if (kinds.every((k, j) => !j || k !== kinds[j - 1])) break;
+  }
+  return new Map(months.map((m, j) => [m, kinds[j]]));
+})();
 function game(i){
   const m = DATA.months[i], photo = (m.photos || []).find(p => !isVid(p));
-  let kind = GAMES[i % 4];
+  let kind = GAME_AT.get(i);
+  if (!kind) return showMemory(i);
   if (!photo && (kind === "scratch" || kind === "puzzle")) kind = i % 2 ? "pairs" : "catch";
   const box = $("pzBox"); box.innerHTML = ""; box.onclick = null; $("pzC").textContent = "";
   let done = false, cleanup = () => {};

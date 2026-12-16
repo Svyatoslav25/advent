@@ -92,7 +92,16 @@ button.chip{cursor:pointer}
     <div class="sub" id="tSub"></div>
     <canvas id="tChars" width="48" height="24"></canvas>
     <button class="b pink" id="start">▶ ГРАТИ</button>
-    <div class="hint">Гуляйте разом крізь рік: 12 місяців, 12 спогадів і лист у кінці.<br>Зі звуком краще 🔊</div>
+    <div class="hint" id="tHint">Гуляйте разом крізь рік: 12 місяців, 12 спогадів і лист у кінці.<br>Зі звуком краще 🔊</div>
+  </div>
+</div>
+
+<div class="ov" id="ovDemo">
+  <div class="title">
+    <div class="logo px">ЦЕ БУЛО ДЕМО</div>
+    <div class="sub">У вашій грі далі ще 9 місяців ваших фото, відео й голосових, записки на стежці і лист у будиночку наприкінці.</div>
+    <a class="b pink" href="make.html" style="text-decoration:none;display:inline-block">▶ СТВОРИТИ НАШУ ГРУ</a>
+    <div class="hint" style="margin-top:14px"><a href="./" style="color:inherit">Повернутися на сторінку</a></div>
   </div>
 </div>
 
@@ -642,7 +651,7 @@ setTimeout(hideTip, 9000);
 const $ = id => document.getElementById(id);
 let photoIdx = 0, cur = 0, audio = null;
 const isVid = s => /\.(mp4|webm|mov)(\?|$)/i.test(s);
-function hud(){ $("hudH").textContent = `♥ ${st.opened.size}/12`; const n = DATA.notes.filter(Boolean).length; $("hudN").textContent = `✉ ${st.notes.size}/${n}`; $("hudN").style.display = n ? "" : "none"; }
+function hud(){ $("hudH").textContent = `♥ ${st.opened.size}/${IS_DEMO ? DEMO_N : 12}`; const n = DATA.notes.slice(0, IS_DEMO ? DEMO_N : 12).filter(Boolean).length; $("hudN").textContent = `✉ ${st.notes.size}/${n}`; $("hudN").style.display = n ? "" : "none"; }
 function act(){ if (st.near === 99) return openLetter(); if (st.near >= 0) openMemory(st.near); }
 function stop(){ paused = true; for (const k in keys) keys[k] = false; st.tx = null; st.auto = null; }
 function openMemory(i){
@@ -675,8 +684,10 @@ function renderPhoto(){
 const GAMES = ["scratch", "puzzle", "pairs", "catch"];
 // гра лише на 6 випадкових місяцях (щоразу інших); на решті спогад відкривається одразу
 const shuf = a => { for (let k = a.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+const IS_DEMO = (() => { const q = new URLSearchParams(location.search); return !q.get("g") && !q.get("e"); })();
+const DEMO_N = 3; // у демо лише перші 3 місяці
 const GAME_AT = (() => {
-  const months = shuf([...Array(12).keys()]).slice(0, 6).sort((a, b) => a - b);
+  const months = (IS_DEMO ? shuf([0, 1, 2]).slice(0, 2) : shuf([...Array(12).keys()]).slice(0, 6)).sort((a, b) => a - b);
   let kinds;
   for (let t = 0; t < 30; t++){ // усі 4 ігри + 2 різні додаткові, без однакових підряд
     kinds = shuf([...GAMES, ...shuf([...GAMES]).slice(0, 2)]);
@@ -831,6 +842,7 @@ function closeAll(){
   if (audio){ audio.pause(); music.duck(false); }
   clearInterval(typer); clearInterval(cdTimer);
   ["ovMem","ovLetter","ovPz"].forEach(id => $(id).classList.remove("show")); paused = false;
+  if (IS_DEMO && st.opened.size >= DEMO_N){ stop(); setTimeout(() => $("ovDemo").classList.add("show"), 400); }
 }
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeAll));
 $("again").onclick = () => { closeAll(); st.x = pathX(Y0); st.y = Y0; st.fol = []; };
@@ -907,6 +919,7 @@ function titleChars(){
   drawMap(); titleChars(); hud();
   st.x = pathX(Y0);
   $("load").remove();
+  if (IS_DEMO) $("tHint").innerHTML = "Демо: перші 3 місяці історії Стаса й Віки.<br>Зі звуком краще 🔊";
   $("start").onclick = () => { $("ovTitle").classList.remove("show"); paused = false; music.start(); };
   requestAnimationFrame(t => { last = t; loop(t); });
 })();

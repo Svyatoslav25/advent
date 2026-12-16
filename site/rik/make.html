@@ -326,24 +326,43 @@ function renderPets(){
 }
 $("addPet").onclick = () => { if (D.pets.length < 3){ D.pets.push(Object.assign(petFrom("cat"), { name: "" })); renderPets(); changed(); } };
 
-/* вхід через Telegram (бот Лапки) → імена й улюбленці */
-window.onTgAuth = async user => {
-  $("tgSt").textContent = "Шукаю вас у Лапці…";
+/* вхід через застосунок Telegram (бот Лапки) → імена й улюбленці.
+   Беремо код у функції, кнопка відкриває t.me/бот?start=rik_<код>, людина тисне Start, сторінка опитує tgcheck. */
+function applyLapka(j){
+  if (j.names[0]) D.names[0] = j.names[0];
+  if (j.names[1]) D.names[1] = j.names[1];
+  $("n0").value = D.names[0]; $("n1").value = D.names[1];
+  if (j.pets.length) D.pets = j.pets.map(p => Object.assign(petFrom(p.type, p.color), { name: p.name || "" }));
+  renderPets(); changed();
+  $("tgSt").textContent = j.found ? `Готово ♥ ${j.pets.length ? "Імена й улюбленців підтягнули, можна змінити." : "Імена підтягнули."}` : "У Лапці вас не знайшли, заповни руками.";
+  store.set("rik_tg", "1");
+}
+let tgC = null, tgAt = 0, tgPoll = null, tgUntil = 0;
+async function tgFresh(){
+  try { const j = await api("tgcode", {}); tgC = j.code; tgAt = Date.now(); $("tgA").href = j.url; } catch(e){}
+}
+async function tgCheck(){
+  if (!tgC || Date.now() > tgUntil){ clearInterval(tgPoll); tgPoll = null; return; }
   try {
-    const j = await api("tg", { e: E || null, auth: user });
-    if (j.names[0]) D.names[0] = j.names[0];
-    if (j.names[1]) D.names[1] = j.names[1];
-    $("n0").value = D.names[0]; $("n1").value = D.names[1];
-    if (j.pets.length) D.pets = j.pets.map(p => Object.assign(petFrom(p.type, p.color), { name: p.name || "" }));
-    renderPets(); changed();
-    $("tgSt").textContent = j.found ? `Готово ♥ ${j.pets.length ? "Улюбленців підтягнули, можна змінити." : "Імена підтягнули."}` : "У Лапці вас не знайшли, заповни руками.";
-    store.set("rik_tg", "1");
-  } catch(e){ $("tgSt").textContent = "Не вдалося увійти, спробуй ще раз або заповни руками."; }
-};
+    const j = await api("tgcheck", { code: tgC, e: E || null });
+    if (j.wait) return;
+    clearInterval(tgPoll); tgPoll = null; tgC = null; applyLapka(j); tgFresh();
+  } catch(e){
+    if (e.code === "expired"){ clearInterval(tgPoll); tgPoll = null; $("tgSt").textContent = "Посилання застаріло, натисни кнопку ще раз."; tgFresh(); }
+  }
+}
 function tgWidget(){
-  const s = document.createElement("script"); s.async = true; s.src = "https://telegram.org/js/telegram-widget.js?22";
-  s.dataset.telegramLogin = "lapka_v_lapku_bot"; s.dataset.size = "large"; s.dataset.radius = "0"; s.dataset.onauth = "onTgAuth(user)";
-  $("tgBtn").appendChild(s);
+  const a = document.createElement("a"); a.id = "tgA"; a.className = "b"; a.target = "_blank"; a.rel = "noopener";
+  a.style.textDecoration = "none"; a.textContent = "✈ УВІЙТИ ЧЕРЕЗ TELEGRAM"; a.href = "#";
+  a.onclick = ev => {
+    if (!tgC){ ev.preventDefault(); toast("Секунду…"); tgFresh(); return; }
+    $("tgSt").textContent = "Натисни «Start» у боті Лапки й повернись сюди.";
+    tgUntil = Date.now() + 10 * 60000;
+    if (!tgPoll) tgPoll = setInterval(tgCheck, 2000);
+  };
+  $("tgBtn").appendChild(a);
+  tgFresh(); setInterval(() => { if (!tgPoll && Date.now() - tgAt > 10 * 60000) tgFresh(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && tgPoll) tgCheck(); });
 }
 
 /* ---------------- крок 2: місяці ---------------- */

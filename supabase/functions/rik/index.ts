@@ -26,6 +26,7 @@ const NOTIFY_BOT_TOKEN =
   Deno.env.get("ADVENT_NOTIFY_BOT_TOKEN") ?? Deno.env.get("BOT_TOKEN") ?? Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const NOTIFY_CHAT_IDS = (Deno.env.get("ADVENT_NOTIFY_CHAT_IDS") ?? "243673347").split(",").map((x) => x.trim()).filter(Boolean);
 const LAPKA_BOT_TOKEN = Deno.env.get("BOT_TOKEN") ?? "";
+const LAPKA_BOT_NAME = "lapka_v_lapku_bot";
 const PET_TYPES = ["cat","dog","bunny","hamster","fox","panda","capy","giraffe","lion","monkey","snake","llama","pig","seal","rat"];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VIEW_RE = /^[A-Za-z0-9]{10}$/;
@@ -331,10 +332,13 @@ async function tgLogin(req: Request) {
   const b = await req.json().catch(() => ({})) as Record<string, unknown>;
   const uid = await verifyLogin((b.auth ?? {}) as Record<string, unknown>);
   if (!uid) return json({ error: "bad_login" }, 401);
-  const auth = b.auth as Record<string, unknown>;
+  return json(await lapkaOf(uid, str((b.auth as Record<string, unknown>).first_name, 24), String(b.e ?? "")));
+}
+// імена й улюбленці з Лапки (лише читання) + позначка tg_id на подарунку
+async function lapkaOf(uid: number, firstName: string, e: string) {
   // простір у Лапці: найсвіжіше членство користувача
   const mem = (await sb(`members?user_id=eq.${uid}&select=space_id,joined_at&order=joined_at.desc&limit=1`))?.[0];
-  let names: string[] = [str(auth.first_name, 24), ""], pets: unknown[] = [];
+  let names: string[] = [firstName, ""], pets: unknown[] = [];
   if (mem) {
     const [space, mates] = await Promise.all([
       sb(`spaces?id=eq.${mem.space_id}&select=*`).then((r) => r?.[0] ?? {}),
@@ -348,9 +352,27 @@ async function tgLogin(req: Request) {
     pets = raw.filter((p: Record<string, unknown>) => p && PET_TYPES.includes(String(p.type)))
       .slice(0, 3).map((p: Record<string, unknown>) => ({ type: p.type, color: str(p.color, 20), name: str(p.name, 20) }));
   }
-  const e = String(b.e ?? "");
   if (UUID_RE.test(e)) await sb(`rik_gifts?edit_key=eq.${e}`, "PATCH", { tg_id: uid }).catch(() => {});
-  return json({ found: !!mem, names, pets });
+  return { found: !!mem, names, pets };
+}
+/* Вхід через застосунок Telegram: сайт бере код, відкриває t.me/<бот>?start=rik_<код>,
+   бот Лапки записує в rik_login_codes, хто натиснув Start (контракт docs/RIK_BOT_CONTRACT.md), сайт опитує tgcheck. */
+const CODE_RE = /^[0-9a-f]{32}$/;
+async function tgCode() {
+  const code = toHex(crypto.getRandomValues(new Uint8Array(16)));
+  await sb("rik_login_codes", "POST", { code });
+  return json({ code, url: `https://t.me/${LAPKA_BOT_NAME}?start=rik_${code}` });
+}
+async function tgCheck(req: Request) {
+  const b = await req.json().catch(() => ({})) as Record<string, unknown>;
+  const code = String(b.code ?? "").toLowerCase();
+  if (!CODE_RE.test(code)) return json({ error: "bad_code" }, 400);
+  const since = new Date(Date.now() - 15 * 60_000).toISOString();
+  const row = (await sb(`rik_login_codes?code=eq.${code}&created_at=gte.${since}&select=user_id,first_name`))?.[0];
+  if (!row) return json({ error: "expired" }, 410);
+  if (!row.user_id) return json({ wait: true });
+  await sb(`rik_login_codes?code=eq.${code}`, "DELETE").catch(() => {}); // код одноразовий
+  return json(await lapkaOf(Number(row.user_id), str(row.first_name ?? "", 24), String(b.e ?? "")));
 }
 
 Deno.serve(async (req) => {
@@ -365,6 +387,8 @@ Deno.serve(async (req) => {
     if (action === "pay" && req.method === "POST") return await pay(req);
     if (action === "check") return await check(url.searchParams.get("e") ?? "");
     if (action === "tg" && req.method === "POST") return await tgLogin(req);
+    if (action === "tgcode" && req.method === "POST") return await tgCode();
+    if (action === "tgcheck" && req.method === "POST") return await tgCheck(req);
     if (action === "view") return await view(url.searchParams.get("g") ?? "");
     if (action === "webhook" && req.method === "POST") {
       try {
